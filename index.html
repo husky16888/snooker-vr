@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>3D Snooker Potting Angle Tool — Quest 3 WebXR v67 (Controllers + Minimizable 3D Menu)</title>
+<title>3D Snooker Potting Angle Tool — Quest 3 WebXR v68 (Side-Mounted Menu + Fixed Clicks)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
   html, body {
@@ -624,7 +624,7 @@ if (navigator.xr && navigator.xr.isSessionSupported) {
   navigator.xr.isSessionSupported('immersive-vr').then(supported => {
     if (supported) {
       mountSafeVrButton();
-      updateXrBanner('WebXR VR ready — v67 controllers + minimizable 3D menu enabled.');
+      updateXrBanner('WebXR VR ready — v68 side-mounted menu + fixed clicks enabled.');
     } else {
       updateXrBanner('2D/3D mode active (immersive-vr not reported on this context).');
     }
@@ -3163,7 +3163,7 @@ function rebuildVrMenuLayout() {
     vrMenuState.buttons.push({
       id: 'expand',
       label: '+ VR Menu',
-      x: 0, y: 0, w: 0.32, h: 0.096,
+      cx: 0, cy: 0, w: 0.32, h: 0.096,
       mesh: vrMiniPlane,
       action: () => { vrMenuState.minimized = false; drawVrMenuCanvas(); }
     });
@@ -3271,7 +3271,7 @@ function drawVrMenuCanvas() {
   vrMenuCtx.fillStyle = '#fde68a';
   vrMenuCtx.font = 'bold 26px sans-serif';
   vrMenuCtx.textAlign = 'left';
-  vrMenuCtx.fillText('Quest 3 Snooker Controls (v67)', 28, 46);
+  vrMenuCtx.fillText('Quest 3 Snooker Controls (v68)', 28, 46);
 
   for (const b of vrMenuState.buttons) {
     const px = ((b.cx + 0.39) / 0.78) * w;
@@ -3312,7 +3312,7 @@ function hitTestVrMenu(origin, dir) {
   if (!hits.length) return null;
   const localPt = targetMeshMenu.worldToLocal(hits[0].point.clone());
   for (const b of vrMenuState.buttons) {
-    if (Math.abs(localPt.x - b.cx) <= b.w * 0.5 && Math.abs(localPt.y - b.cy) <= b.h * 0.5) {
+    if (Math.abs(localPt.x - b.cx) <= b.w * 0.55 && Math.abs(localPt.y - b.cy) <= b.h * 0.55) {
       return b;
     }
   }
@@ -3367,7 +3367,7 @@ function updateVrControllersAndMenu(nowSec) {
   if (!inXr) return;
 
   // Position floating menu comfortably in front of the table bed
-  const menuAnchor = new THREE.Vector3(0, BALL_Y + 20, HALF_L * 0.48);
+  const menuAnchor = new THREE.Vector3(-HALF_W - 22, BALL_Y + 12, HALF_L * 0.25);
   xrWorldGroup.localToWorld(menuAnchor);
   vrMenuGroup.position.copy(menuAnchor);
   const camWorldPos = new THREE.Vector3();
