@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>3D Snooker Potting Angle Tool — Quest 3 WebXR v68 (Side-Mounted Menu + Fixed Clicks)</title>
+<title>3D Snooker Potting Angle Tool — Quest 3 WebXR v69 (Moveable Menu + Reticle + Full VR Controls)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
   html, body {
@@ -624,7 +624,7 @@ if (navigator.xr && navigator.xr.isSessionSupported) {
   navigator.xr.isSessionSupported('immersive-vr').then(supported => {
     if (supported) {
       mountSafeVrButton();
-      updateXrBanner('WebXR VR ready — v68 side-mounted menu + fixed clicks enabled.');
+      updateXrBanner('WebXR VR ready — v69 full VR controls + moveable menu + reticle.');
     } else {
       updateXrBanner('2D/3D mode active (immersive-vr not reported on this context).');
     }
@@ -3063,7 +3063,7 @@ function updateVrGuides(geo) {
 }
 
 
-// === v67 Quest 3 WebXR Controllers, Thumbstick Locomotion & Minimizable 3D Menu ===
+// === v69 Quest 3 WebXR Controllers, Moveable Menu, Reticle & Full VR Controls ===
 const vrRigGroup = new THREE.Group();
 vrRigGroup.name = 'vrRigGroup';
 scene.add(vrRigGroup);
@@ -3071,31 +3071,45 @@ scene.add(vrRigGroup);
 const vrMenuState = {
   minimized: false,
   dragTarget: null, // 'cue' | 'target' | null
+  draggingMenuController: null,
+  menuDragOffset: new THREE.Vector3(),
+  menuDragDist: 1.05,
+  menuWorldPos: null,
+  menuPinned: false,
   activeController: null,
   lastSnapTime: 0,
   buttons: [],
   hoveredBtn: null,
-  lastDrawKey: ''
+  lastBlindGuess: null
 };
 
 const vrControllers = [];
 const vrControllerRays = [];
-const vrControllerTips = [];
 const vrRaycaster = new THREE.Raycaster();
 const vrTempMatrix = new THREE.Matrix4();
 const vrClothPlane = new THREE.Plane();
 
+// Clear 3D hit-point reticle on the VR menu (shows exact point before ray passes through)
+const vrMenuReticle = new THREE.Mesh(
+  new THREE.SphereGeometry(0.015, 14, 12),
+  new THREE.MeshBasicMaterial({ color: 0xfde68a, depthTest: false })
+);
+vrMenuReticle.renderOrder = 40;
+vrMenuReticle.visible = false;
+scene.add(vrMenuReticle);
+
 function createControllerRay() {
   const geo = new THREE.BufferGeometry().setFromPoints([
     new THREE.Vector3(0, 0, 0),
-    new THREE.Vector3(0, 0, -2.5)
+    new THREE.Vector3(0, 0, -2.6)
   ]);
-  const mat = new THREE.LineBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.9 });
+  const mat = new THREE.LineBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.92 });
   const line = new THREE.Line(geo, mat);
   const tip = new THREE.Mesh(
     new THREE.SphereGeometry(0.018, 10, 8),
-    new THREE.MeshBasicMaterial({ color: 0x34d399 })
+    new THREE.MeshBasicMaterial({ color: 0x34d399, depthTest: false })
   );
+  tip.renderOrder = 39;
   tip.visible = false;
   scene.add(tip);
   line.userData.tip = tip;
@@ -3113,6 +3127,10 @@ for (let i = 0; i < 2; i++) {
     handleVrSelectStart(ctrl);
   });
   ctrl.addEventListener('selectend', () => {
+    if (vrMenuState.draggingMenuController === ctrl) {
+      vrMenuState.draggingMenuController = null;
+      vrMenuState.menuPinned = true;
+    }
     if (vrMenuState.activeController === ctrl) {
       vrMenuState.dragTarget = null;
       vrMenuState.activeController = null;
@@ -3122,35 +3140,38 @@ for (let i = 0; i < 2; i++) {
   vrControllerRays.push(ray);
 }
 
-// Floating 3D VR Menu Panel (canvas-backed plane + minimize pill)
+// Floating 3D VR Menu Panel (expanded + minimized pill)
 const vrMenuGroup = new THREE.Group();
 vrMenuGroup.name = 'vrMenuGroup';
 vrMenuGroup.visible = false;
 scene.add(vrMenuGroup);
 
+const MENU_W = 0.96;
+const MENU_H = 0.72;
+
 const vrMenuCanvas = document.createElement('canvas');
-vrMenuCanvas.width = 768;
-vrMenuCanvas.height = 540;
+vrMenuCanvas.width = 1024;
+vrMenuCanvas.height = 768;
 const vrMenuCtx = vrMenuCanvas.getContext('2d');
 const vrMenuTex = new THREE.CanvasTexture(vrMenuCanvas);
 vrMenuTex.colorSpace = THREE.SRGBColorSpace;
 
 const vrMenuPlane = new THREE.Mesh(
-  new THREE.PlaneGeometry(0.78, 0.55),
+  new THREE.PlaneGeometry(MENU_W, MENU_H),
   new THREE.MeshBasicMaterial({ map: vrMenuTex, transparent: true, side: THREE.DoubleSide, depthTest: false })
 );
 vrMenuPlane.renderOrder = 30;
 vrMenuGroup.add(vrMenuPlane);
 
 const vrMiniCanvas = document.createElement('canvas');
-vrMiniCanvas.width = 320;
-vrMiniCanvas.height = 96;
+vrMiniCanvas.width = 440;
+vrMiniCanvas.height = 110;
 const vrMiniCtx = vrMiniCanvas.getContext('2d');
 const vrMiniTex = new THREE.CanvasTexture(vrMiniCanvas);
 vrMiniTex.colorSpace = THREE.SRGBColorSpace;
 
 const vrMiniPlane = new THREE.Mesh(
-  new THREE.PlaneGeometry(0.32, 0.096),
+  new THREE.PlaneGeometry(0.44, 0.11),
   new THREE.MeshBasicMaterial({ map: vrMiniTex, transparent: true, side: THREE.DoubleSide, depthTest: false })
 );
 vrMiniPlane.renderOrder = 30;
@@ -3161,26 +3182,33 @@ function rebuildVrMenuLayout() {
   vrMenuState.buttons = [];
   if (vrMenuState.minimized) {
     vrMenuState.buttons.push({
+      id: 'move_mini',
+      label: 'Move',
+      cx: -0.145, cy: 0, w: 0.12, h: 0.082,
+      isDragHandle: true,
+      action: null
+    });
+    vrMenuState.buttons.push({
       id: 'expand',
-      label: '+ VR Menu',
-      cx: 0, cy: 0, w: 0.32, h: 0.096,
-      mesh: vrMiniPlane,
+      label: '+ Menu',
+      cx: 0.065, cy: 0, w: 0.25, h: 0.082,
       action: () => { vrMenuState.minimized = false; drawVrMenuCanvas(); }
     });
     return;
   }
 
-  const addBtn = (id, label, cx, cy, w, h, action, isActiveFn) => {
-    vrMenuState.buttons.push({ id, label, cx, cy, w, h, action, isActiveFn });
+  const addBtn = (id, label, cx, cy, w, h, action, isActiveFn, isDragHandle = false) => {
+    vrMenuState.buttons.push({ id, label, cx, cy, w, h, action, isActiveFn, isDragHandle });
   };
 
-  // Minimize button top-right
-  addBtn('minimize', '— Min', 0.30, 0.22, 0.14, 0.055, () => {
+  // Top bar: Drag handle + Minimize
+  addBtn('move_panel', ':: Drag Menu', -0.22, 0.305, 0.36, 0.072, null, () => false, true);
+  addBtn('minimize', '— Min', 0.36, 0.305, 0.18, 0.072, () => {
     vrMenuState.minimized = true;
     drawVrMenuCanvas();
   }, () => false);
 
-  // Target balls row
+  // Balls (6)
   const ballList = [
     ['yellow', 'Yel'], ['green', 'Grn'], ['brown', 'Brn'],
     ['blue', 'Blu'], ['pink', 'Pnk'], ['black', 'Blk']
@@ -3188,9 +3216,9 @@ function rebuildVrMenuLayout() {
   ballList.forEach(([id, lbl], idx) => {
     const col = idx % 3;
     const row = Math.floor(idx / 3);
-    const cx = -0.23 + col * 0.115;
-    const cy = 0.13 - row * 0.058;
-    addBtn('ball_' + id, lbl, cx, cy, 0.105, 0.048, () => {
+    const cx = -0.35 + col * 0.115;
+    const cy = 0.205 - row * 0.066;
+    addBtn('ball_' + id, lbl, cx, cy, 0.106, 0.056, () => {
       const bt = BALL_TYPES.find(b => b.id === id) || blackBall;
       state.targetType = bt;
       targetMesh.material.color.setHex(bt.color);
@@ -3201,42 +3229,78 @@ function rebuildVrMenuLayout() {
     }, () => state.targetType && state.targetType.id === id);
   });
 
-  // Pockets row
+  // Pockets (6)
   POCKETS.forEach((p, idx) => {
     const col = idx % 3;
     const row = Math.floor(idx / 3);
-    const cx = 0.09 + col * 0.10;
-    const cy = 0.13 - row * 0.058;
-    addBtn('pkt_' + p.id, p.label, cx, cy, 0.092, 0.048, () => {
+    const cx = 0.09 + col * 0.115;
+    const cy = 0.205 - row * 0.066;
+    addBtn('pkt_' + p.id, p.label, cx, cy, 0.106, 0.056, () => {
       state.pocket = p;
       alignCueStraight(14.0);
       buildPocketButtons();
     }, () => state.pocket && state.pocket.id === p.id);
   });
 
-  // Angle presets
+  // Angle presets (8)
   const angles = [0, 15, 22, 30, 35, 45, 55, 68];
   angles.forEach((deg, idx) => {
     const col = idx % 4;
     const row = Math.floor(idx / 4);
-    const cx = -0.25 + col * 0.115;
-    const cy = -0.04 - row * 0.058;
-    addBtn('ang_' + deg, deg + '°', cx, cy, 0.105, 0.048, () => {
+    const cx = -0.31 + col * 0.115;
+    const cy = 0.035 - row * 0.066;
+    addBtn('ang_' + deg, deg + '°', cx, cy, 0.106, 0.056, () => {
       setCueCutAngle(deg);
       buildAngleButtons();
-    }, () => activeAnglePreset === deg);
+    }, () => !blindState.active && activeAnglePreset === deg);
   });
 
-  // Toggles & Reset
-  addBtn('tog_aim', 'Aim Line', -0.18, -0.20, 0.21, 0.055, () => {
+  // Guides toggles
+  addBtn('tog_aim', 'Aim Line', -0.33, -0.125, 0.22, 0.06, () => {
     state.showAimLine = !state.showAimLine;
+    syncToggleButtonsUI();
   }, () => state.showAimLine);
-  addBtn('tog_jaw', 'Jaw 0.7°', 0.05, -0.20, 0.21, 0.055, () => {
+  addBtn('tog_obj', 'Obj→Pkt', -0.09, -0.125, 0.22, 0.06, () => {
+    state.showObjPocketLine = !state.showObjPocketLine;
+    syncToggleButtonsUI();
+  }, () => state.showObjPocketLine);
+  addBtn('tog_ref90', '90°/45°', 0.15, -0.125, 0.22, 0.06, () => {
+    state.showRef90 = !state.showRef90;
+    syncToggleButtonsUI();
+  }, () => state.showRef90);
+  addBtn('tog_ref15', '15°/30°', 0.37, -0.125, 0.18, 0.06, () => {
+    state.showRef1530 = !state.showRef1530;
+    syncToggleButtonsUI();
+  }, () => state.showRef1530);
+
+  // Ghost, Jaw Bias, Align Cue, Walk
+  addBtn('tog_ghost', 'Ghost:' + (state.showGhostSight === 'auto30' ? 'AUTO' : state.showGhostSight.toUpperCase()), -0.31, -0.205, 0.26, 0.06, () => {
+    const order = ['auto30', 'on', 'off'];
+    state.showGhostSight = order[(order.indexOf(state.showGhostSight) + 1) % order.length];
+    syncGhostButtonUI();
+  }, () => state.showGhostSight !== 'off');
+  addBtn('tog_jaw', 'Jaw 0.7°', -0.03, -0.205, 0.24, 0.06, () => {
     state.jawBiasEnabled = !state.jawBiasEnabled;
   }, () => state.jawBiasEnabled);
-  addBtn('reset_cue', 'Align Cue', 0.26, -0.20, 0.18, 0.055, () => {
+  addBtn('reset_cue', 'Align Cue', 0.20, -0.205, 0.18, 0.06, () => {
     alignCueStraight(14.0);
   }, () => false);
+  addBtn('tog_walk', 'Walk Line', 0.38, -0.205, 0.16, 0.06, () => {
+    state.walkToPottingLine = !state.walkToPottingLine;
+    syncWalkButtonUI();
+  }, () => state.walkToPottingLine);
+
+  // Blind Sight-Test controls
+  addBtn('blind_start', blindState.active ? 'Next Blind' : 'Blind Test', -0.28, -0.295, 0.30, 0.066, () => {
+    startBlindRound();
+  }, () => blindState.active);
+  addBtn('blind_reveal', 'Reveal', 0.01, -0.295, 0.24, 0.066, () => {
+    btnBlindReveal.click();
+  }, () => false);
+  addBtn('tog_deg', state.showCutDeg ? 'Deg: ON' : 'Deg: OFF', 0.29, -0.295, 0.26, 0.066, () => {
+    state.showCutDeg = !state.showCutDeg;
+    syncEyeButtonUI();
+  }, () => state.showCutDeg);
 }
 
 function drawVrMenuCanvas() {
@@ -3244,53 +3308,77 @@ function drawVrMenuCanvas() {
   vrMenuPlane.visible = !vrMenuState.minimized;
   vrMiniPlane.visible = vrMenuState.minimized;
 
+  const geo = computePottingGeometry();
+  const degText = blindState.active ? '?°' : (state.showCutDeg ? `${Math.round(geo.cutDeg)}°` : '?°');
+
   if (vrMenuState.minimized) {
-    vrMiniCtx.clearRect(0, 0, 320, 96);
-    vrMiniCtx.fillStyle = 'rgba(8, 16, 12, 0.92)';
-    vrMiniCtx.fillRect(4, 4, 312, 88);
+    vrMiniCtx.clearRect(0, 0, 440, 110);
+    vrMiniCtx.fillStyle = 'rgba(8, 16, 12, 0.94)';
+    vrMiniCtx.fillRect(4, 4, 432, 102);
     vrMiniCtx.strokeStyle = '#fde68a';
     vrMiniCtx.lineWidth = 4;
-    vrMiniCtx.strokeRect(4, 4, 312, 88);
-    vrMiniCtx.fillStyle = '#fde68a';
-    vrMiniCtx.font = 'bold 38px sans-serif';
-    vrMiniCtx.textAlign = 'center';
-    vrMiniCtx.textBaseline = 'middle';
-    vrMiniCtx.fillText('+ VR Menu', 160, 50);
+    vrMiniCtx.strokeRect(4, 4, 432, 102);
+
+    for (const b of vrMenuState.buttons) {
+      const px = ((b.cx + 0.22) / 0.44) * 440;
+      const pw = (b.w / 0.44) * 440;
+      const hovered = vrMenuState.hoveredBtn === b.id;
+      vrMiniCtx.fillStyle = b.isDragHandle
+        ? (hovered ? 'rgba(253, 230, 138, 0.35)' : 'rgba(34, 68, 50, 0.92)')
+        : (hovered ? 'rgba(56, 189, 248, 0.35)' : 'rgba(20, 38, 29, 0.92)');
+      vrMiniCtx.fillRect(px - pw * 0.5 + 4, 14, pw - 8, 82);
+      vrMiniCtx.strokeStyle = hovered ? '#fde68a' : 'rgba(132, 204, 158, 0.5)';
+      vrMiniCtx.lineWidth = 3;
+      vrMiniCtx.strokeRect(px - pw * 0.5 + 4, 14, pw - 8, 82);
+      vrMiniCtx.fillStyle = '#fde68a';
+      vrMiniCtx.font = 'bold 30px sans-serif';
+      vrMiniCtx.textAlign = 'center';
+      vrMiniCtx.textBaseline = 'middle';
+      vrMiniCtx.fillText(b.label, px, 56);
+    }
     vrMiniTex.needsUpdate = true;
     return;
   }
 
   const w = vrMenuCanvas.width, h = vrMenuCanvas.height;
   vrMenuCtx.clearRect(0, 0, w, h);
-  vrMenuCtx.fillStyle = 'rgba(8, 16, 12, 0.94)';
+  vrMenuCtx.fillStyle = 'rgba(8, 16, 12, 0.95)';
   vrMenuCtx.fillRect(6, 6, w - 12, h - 12);
   vrMenuCtx.strokeStyle = 'rgba(132, 204, 158, 0.55)';
   vrMenuCtx.lineWidth = 4;
   vrMenuCtx.strokeRect(6, 6, w - 12, h - 12);
 
+  // Live angle readout badge
   vrMenuCtx.fillStyle = '#fde68a';
-  vrMenuCtx.font = 'bold 26px sans-serif';
+  vrMenuCtx.font = 'bold 38px sans-serif';
   vrMenuCtx.textAlign = 'left';
-  vrMenuCtx.fillText('Quest 3 Snooker Controls (v68)', 28, 46);
+  vrMenuCtx.fillText(`Cut: ${degText}`, 26, 62);
+
+  const statusTxt = blindState.active
+    ? `Blind ${blindState.hits}/${blindState.attempts}`
+    : (sightFeedbackEl && sightFeedbackEl.textContent ? sightFeedbackEl.textContent.slice(0, 26) : 'v69 Ready');
+  vrMenuCtx.fillStyle = '#86efac';
+  vrMenuCtx.font = 'bold 20px sans-serif';
+  vrMenuCtx.fillText(statusTxt, 26, 98);
 
   for (const b of vrMenuState.buttons) {
-    const px = ((b.cx + 0.39) / 0.78) * w;
-    const py = ((0.275 - b.cy) / 0.55) * h;
-    const pw = (b.w / 0.78) * w;
-    const ph = (b.h / 0.55) * h;
+    const px = ((b.cx + MENU_W * 0.5) / MENU_W) * w;
+    const py = ((MENU_H * 0.5 - b.cy) / MENU_H) * h;
+    const pw = (b.w / MENU_W) * w;
+    const ph = (b.h / MENU_H) * h;
     const active = b.isActiveFn ? b.isActiveFn() : false;
     const hovered = vrMenuState.hoveredBtn === b.id;
 
-    vrMenuCtx.fillStyle = active
-      ? 'rgba(16, 185, 129, 0.35)'
-      : (hovered ? 'rgba(56, 189, 248, 0.30)' : 'rgba(20, 38, 29, 0.92)');
+    vrMenuCtx.fillStyle = b.isDragHandle
+      ? (hovered ? 'rgba(253, 230, 138, 0.32)' : 'rgba(30, 56, 42, 0.95)')
+      : (active ? 'rgba(16, 185, 129, 0.36)' : (hovered ? 'rgba(56, 189, 248, 0.32)' : 'rgba(20, 38, 29, 0.92)'));
     vrMenuCtx.fillRect(px - pw * 0.5, py - ph * 0.5, pw, ph);
-    vrMenuCtx.strokeStyle = active ? '#34d399' : (hovered ? '#fde68a' : 'rgba(132, 204, 158, 0.4)');
-    vrMenuCtx.lineWidth = hovered ? 3.5 : 2;
+    vrMenuCtx.strokeStyle = b.isDragHandle ? '#fde68a' : (active ? '#34d399' : (hovered ? '#fde68a' : 'rgba(132, 204, 158, 0.45)'));
+    vrMenuCtx.lineWidth = hovered ? 4 : 2.5;
     vrMenuCtx.strokeRect(px - pw * 0.5, py - ph * 0.5, pw, ph);
 
-    vrMenuCtx.fillStyle = '#eef6f0';
-    vrMenuCtx.font = 'bold 21px sans-serif';
+    vrMenuCtx.fillStyle = b.isDragHandle ? '#fde68a' : '#eef6f0';
+    vrMenuCtx.font = 'bold 22px sans-serif';
     vrMenuCtx.textAlign = 'center';
     vrMenuCtx.textBaseline = 'middle';
     vrMenuCtx.fillText(b.label, px, py + 1);
@@ -3310,13 +3398,14 @@ function hitTestVrMenu(origin, dir) {
   const targetMeshMenu = vrMenuState.minimized ? vrMiniPlane : vrMenuPlane;
   const hits = vrRaycaster.intersectObject(targetMeshMenu, false);
   if (!hits.length) return null;
-  const localPt = targetMeshMenu.worldToLocal(hits[0].point.clone());
+  const hitPoint = hits[0].point.clone();
+  const localPt = targetMeshMenu.worldToLocal(hitPoint.clone());
   for (const b of vrMenuState.buttons) {
-    if (Math.abs(localPt.x - b.cx) <= b.w * 0.55 && Math.abs(localPt.y - b.cy) <= b.h * 0.55) {
-      return b;
+    if (Math.abs(localPt.x - b.cx) <= b.w * 0.56 && Math.abs(localPt.y - b.cy) <= b.h * 0.56) {
+      return { btn: b, point: hitPoint };
     }
   }
-  return null;
+  return { btn: null, point: hitPoint };
 }
 
 function tableWorldToInches(worldPt) {
@@ -3326,11 +3415,18 @@ function tableWorldToInches(worldPt) {
 
 function handleVrSelectStart(ctrl) {
   const { origin, dir } = getControllerRay(ctrl);
-  const btn = hitTestVrMenu(origin, dir);
-  if (btn && btn.action) {
-    btn.action();
-    drawVrMenuCanvas();
-    return;
+  const res = hitTestVrMenu(origin, dir);
+  if (res && res.btn) {
+    if (res.btn.isDragHandle) {
+      vrMenuState.draggingMenuController = ctrl;
+      vrMenuState.menuDragDist = Math.max(0.65, Math.min(2.2, res.point.distanceTo(origin)));
+      return;
+    }
+    if (res.btn.action) {
+      res.btn.action();
+      drawVrMenuCanvas();
+      return;
+    }
   }
 
   // Check cue / target ball ray hit in XR world
@@ -3360,18 +3456,30 @@ function handleVrSelectStart(ctrl) {
 function updateVrControllersAndMenu(nowSec) {
   const inXr = renderer.xr.isPresenting;
   vrMenuGroup.visible = inXr;
+  vrMenuReticle.visible = false;
   for (const ray of vrControllerRays) {
     ray.visible = inXr;
     if (!inXr && ray.userData.tip) ray.userData.tip.visible = false;
   }
   if (!inXr) return;
 
-  // Position floating menu comfortably in front of the table bed
-  const menuAnchor = new THREE.Vector3(-HALF_W - 22, BALL_Y + 12, HALF_L * 0.25);
-  xrWorldGroup.localToWorld(menuAnchor);
-  vrMenuGroup.position.copy(menuAnchor);
   const camWorldPos = new THREE.Vector3();
   renderer.xr.getCamera(camera).getWorldPosition(camWorldPos);
+
+  // Initialize menu position off the side rail once per session unless dragged
+  if (!vrMenuState.menuWorldPos) {
+    const menuAnchor = new THREE.Vector3(-HALF_W - 22, BALL_Y + 12, HALF_L * 0.25);
+    xrWorldGroup.localToWorld(menuAnchor);
+    vrMenuState.menuWorldPos = menuAnchor;
+  }
+
+  // Dragging menu with controller trigger
+  if (vrMenuState.draggingMenuController) {
+    const { origin, dir } = getControllerRay(vrMenuState.draggingMenuController);
+    vrMenuState.menuWorldPos.copy(origin).addScaledVector(dir, vrMenuState.menuDragDist);
+  }
+
+  vrMenuGroup.position.copy(vrMenuState.menuWorldPos);
   vrMenuGroup.lookAt(camWorldPos);
 
   let hoveredId = null;
@@ -3379,8 +3487,12 @@ function updateVrControllersAndMenu(nowSec) {
   for (const ctrl of vrControllers) {
     const ray = ctrl.children[0];
     const { origin, dir } = getControllerRay(ctrl);
-    const btn = hitTestVrMenu(origin, dir);
-    if (btn) hoveredId = btn.id;
+    const res = hitTestVrMenu(origin, dir);
+    if (res && res.point) {
+      vrMenuReticle.visible = true;
+      vrMenuReticle.position.copy(res.point);
+      if (res.btn) hoveredId = res.btn.id;
+    }
 
     // Drag ball on cloth while trigger is held
     if (vrMenuState.activeController === ctrl && vrMenuState.dragTarget) {
@@ -3485,6 +3597,7 @@ function tick(now) {
     drawOverlay(geo);
   }
   updateHUD(geo);
+  if (renderer.xr.isPresenting && (now % 250 < 20)) drawVrMenuCanvas();
 }
 
 renderer.setAnimationLoop(tick);
