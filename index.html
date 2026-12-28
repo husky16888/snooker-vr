@@ -3795,6 +3795,9 @@ async function toggleWebXR() {
     setVrBanner('immersive-vr not supported on this device.');
     return;
   }
+  const savedFog = scene.fog;
+  const savedBg = scene.background;
+  const savedNear = camera.near;
   const session = await navigator.xr.requestSession('immersive-vr', {
     optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking']
   });
@@ -3809,6 +3812,11 @@ async function toggleWebXR() {
   cueShadowMesh.visible = false;
   targetShadowMesh.visible = false;
   canopyShadeGroup.visible = false;
+  // Disable exponential fog in VR so scaled meter scene isn't occluded, and widen near plane
+  scene.fog = null;
+  scene.background = new THREE.Color(0x161918);
+  camera.near = 0.05;
+  camera.updateProjectionMatrix();
   vrMenuMesh.position.set(0.42, VR_CLOTH_Y + 0.48, -0.68);
   vrMenuMesh.lookAt(0, VR_CLOTH_Y + 0.55, 0.35);
   vrMenuMesh.visible = true;
@@ -3821,6 +3829,10 @@ async function toggleWebXR() {
     setVrBanner('');
     tableGroup.scale.setScalar(1);
     tableGroup.position.set(0, 0, 0);
+    scene.fog = savedFog;
+    scene.background = savedBg;
+    camera.near = savedNear;
+    camera.updateProjectionMatrix();
     vrWorldRoot.visible = false;
     vrMenuMesh.visible = false;
     vrReticleMesh.visible = false;
@@ -3907,8 +3919,8 @@ function tick(now) {
   }
 
   const isXr = renderer.xr.isPresenting;
-  updateVrControllerDrags();
   if (isXr) {
+    try { updateVrControllerDrags(); } catch (e) { console.warn('XR drag err:', e); }
     const ballScale = INCH_TO_M;
     cueMesh.scale.setScalar(ballScale);
     targetMesh.scale.setScalar(ballScale);
