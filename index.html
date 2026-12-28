@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>3D Snooker Potting Angle Tool — WebXR VR + Desktop/Android</title>
+<title>3D Snooker Potting Angle Tool — Quest 3 WebXR v78 (VR 15/30/45/90 + Blind Guess + Aim Fix + XR Locomotion + Ball Grab + Moveable Angle Window)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
   html, body {
@@ -36,50 +36,22 @@
   }
 
   #hud-drag-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 4px;
-    padding: 3px 5px;
-    margin: -2px -2px 5px -2px;
-    background: rgba(20, 42, 32, 0.92);
-    border: 1px solid rgba(132, 204, 158, 0.24);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 3px 6px; margin: -3px -3px 5px -3px;
+    background: rgba(20, 38, 29, 0.9);
+    border: 1px solid rgba(132, 204, 158, 0.25);
     border-radius: 7px;
-    cursor: grab;
-    touch-action: none;
-    font-size: 8.5px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: #fde68a;
+    font-size: 7.5px; font-weight: 700; letter-spacing: 0.06em;
+    color: #9dc2ab; text-transform: uppercase;
+    cursor: move; touch-action: none;
   }
-  #hud-drag-bar:active { cursor: grabbing; }
-  .hud-mini-btn {
-    background: rgba(8, 16, 12, 0.85);
-    color: #d8ece0;
-    border: 1px solid rgba(132, 204, 158, 0.28);
-    border-radius: 4px;
-    padding: 1px 5px;
-    font-size: 8px;
-    font-weight: 700;
-    cursor: pointer;
-    line-height: 1.2;
-  }
-  .hud-mini-btn:hover { border-color: #fde68a; color: #fde68a; }
-  #hud-controls.is-collapsed > :not(#hud-drag-bar) {
-    display: none !important;
-  }
-  #hud-controls.is-collapsed {
-    min-height: 0 !important;
-    height: auto !important;
-    resize: none !important;
-    padding-bottom: 5px;
-  }
+  #hud-drag-bar:hover { color: #fde68a; border-color: rgba(253, 230, 138, 0.45); }
   #hud-controls {
     top: 10px; right: 10px;
-    padding: 8px;
-    width: 154px;
+    padding: 7px;
+    width: 156px;
     min-width: 138px;
-    min-height: 0;
+    min-height: 120px;
     max-width: 240px;
     max-height: calc(100vh - 20px);
     resize: vertical;
@@ -321,46 +293,7 @@
       font-size: 11px;
       border-radius: 8px;
     }
-    #hud-drag-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 4px;
-    padding: 3px 5px;
-    margin: -2px -2px 5px -2px;
-    background: rgba(20, 42, 32, 0.92);
-    border: 1px solid rgba(132, 204, 158, 0.24);
-    border-radius: 7px;
-    cursor: grab;
-    touch-action: none;
-    font-size: 8.5px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: #fde68a;
-  }
-  #hud-drag-bar:active { cursor: grabbing; }
-  .hud-mini-btn {
-    background: rgba(8, 16, 12, 0.85);
-    color: #d8ece0;
-    border: 1px solid rgba(132, 204, 158, 0.28);
-    border-radius: 4px;
-    padding: 1px 5px;
-    font-size: 8px;
-    font-weight: 700;
-    cursor: pointer;
-    line-height: 1.2;
-  }
-  .hud-mini-btn:hover { border-color: #fde68a; color: #fde68a; }
-  #hud-controls.is-collapsed > :not(#hud-drag-bar) {
-    display: none !important;
-  }
-  #hud-controls.is-collapsed {
-    min-height: 0 !important;
-    height: auto !important;
-    resize: none !important;
-    padding-bottom: 5px;
-  }
-  #hud-controls {
+    #hud-controls {
       top: 40px;
       right: 8px;
       width: 152px;
@@ -413,63 +346,6 @@
     }
   }
 
-  #blind-guess-pad {display:none;margin-top:4px;}
-  #blind-guess-pad.open {display:block;}
-  .blind-pad-grid {display:grid;grid-template-columns:repeat(4, 1fr);gap:2px;}
-  .blind-pad-btn {background:rgba(20, 38, 29, 0.82);color:#e6f4ea;border:1px solid rgba(132, 204, 158, 0.2);border-radius:4px;padding:3px 1px;font-size:8px;font-weight:600;cursor:pointer;text-align:center;touch-action:manipulation;transition:background 0.14s ease, border-color 0.14s ease;}
-  .blind-pad-btn:hover {background:rgba(34, 68, 50, 0.95);}
-  .blind-pad-btn.active {background:rgba(56, 189, 248, 0.24);border-color:#38bdf8;color:#e0f2fe;}
-  #hud-tabs {
-    display: none;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 2px;
-    margin-bottom: 5px;
-  }
-  .hud-tab-btn {
-    background: rgba(20, 38, 29, 0.85);
-    color: #9dc2ab;
-    border: 1px solid rgba(132, 204, 158, 0.2);
-    border-radius: 5px;
-    padding: 4px 2px;
-    font-size: 7.8px;
-    font-weight: 700;
-    cursor: pointer;
-    text-align: center;
-    touch-action: manipulation;
-  }
-  .hud-tab-btn.active {
-    background: rgba(16, 185, 129, 0.26);
-    border-color: #34d399;
-    color: #ecfdf5;
-  }
-  @media (max-width: 820px), (pointer: coarse) {
-    #hud-tabs { display: grid; }
-    .hud-section[data-tab-hidden="true"] { display: none; }
-  }
-  #btn-enter-vr {
-    background: rgba(56, 189, 248, 0.22);
-    border-color: #38bdf8;
-    color: #e0f2fe;
-  }
-  #btn-enter-vr.vr-active {
-    background: rgba(245, 158, 11, 0.28);
-    border-color: #fbbf24;
-    color: #fef3c7;
-  }
-  #vr-status-banner {
-    display: none;
-    position: fixed;
-    left: 10px;
-    bottom: 10px;
-    z-index: 20;
-    background: rgba(8, 16, 12, 0.86);
-    border: 1px solid rgba(56, 189, 248, 0.4);
-    border-radius: 8px;
-    padding: 6px 10px;
-    font-size: 11px;
-    color: #e0f2fe;
-    pointer-events: none;
-  }
   #webgl-fallback {
     display: none;
     position: fixed; inset: 0; z-index: 50;
@@ -480,7 +356,8 @@
 <script type="importmap">
 {
   "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
   }
 }
 </script>
@@ -511,7 +388,6 @@ window.addEventListener('unhandledrejection', (e) => {
 <canvas id="scene-canvas"></canvas>
 <canvas id="overlay-canvas"></canvas>
 
-<div id="vr-status-banner"></div>
 <div id="webgl-fallback">
   <div>
     <h2>WebGL Unavailable</h2>
@@ -521,12 +397,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 <button id="hud-mobile-toggle" type="button" aria-label="Toggle Controls Menu">☰ Menu</button>
 <div id="hud-controls" class="hud-panel">
-  <div id="hud-drag-bar" title="Drag to move menu">
-    <span>⋮⋮ Controls · v64_drill_16_10_vr</span>
-    <span style="display:inline-flex;gap:3px;">
-      <button id="hud-collapse-btn" class="hud-mini-btn" type="button" title="Collapse/Expand">_</button>
-    </span>
-  </div>
+  <div id="hud-drag-bar" title="Drag to move HUD"><span>:: Move HUD</span><span>v78</span></div>
   <div class="cut-box">
     <button id="btn-cut-deg" class="eye-toggle-btn" type="button" title="Toggle Angle Readout" aria-label="Toggle Angle Readout" aria-pressed="true">
       <svg id="eye-icon-on" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -540,23 +411,17 @@ window.addEventListener('unhandledrejection', (e) => {
     </div>
   </div>
 
-  <div id="hud-tabs" role="tablist" aria-label="Control panel tabs">
-    <button type="button" class="hud-tab-btn active" data-tab="setup">Setup</button>
-    <button type="button" class="hud-tab-btn" data-tab="guides">Guides</button>
-    <button type="button" class="hud-tab-btn" data-tab="drill">Drill</button>
-  </div>
-
-  <div class="hud-section" data-hud-tab="setup">
+  <div class="hud-section">
     <div class="section-hdr">Target Ball</div>
     <div class="color-grid" id="color-grid"></div>
   </div>
 
-  <div class="hud-section" data-hud-tab="setup">
+  <div class="hud-section">
     <div class="section-hdr">Pocket</div>
     <div class="pocket-grid" id="pocket-grid"></div>
   </div>
 
-  <div class="hud-section" data-hud-tab="setup">
+  <div class="hud-section">
     <div class="section-hdr">Practice Angles</div>
     <div class="side-row" id="side-row" style="display:none;">
       <button class="side-btn active" data-side="-1">Cue Left</button>
@@ -565,7 +430,7 @@ window.addEventListener('unhandledrejection', (e) => {
     <div class="angle-grid" id="angle-grid"></div>
   </div>
 
-  <div class="hud-section" data-hud-tab="guides">
+  <div class="hud-section">
     <div class="section-hdr">Guides &amp; Camera</div>
     <div class="guides-grid">
       <button id="btn-aim-line" class="util-btn active">Aim Line: ON</button>
@@ -573,45 +438,20 @@ window.addEventListener('unhandledrejection', (e) => {
       <button id="btn-ref-90" class="util-btn active">90° &amp; 45°: ON</button>
       <button id="btn-ref-1530" class="util-btn active">15° &amp; 30°: ON</button>
       <button id="btn-ghost-sight" class="util-btn full-span active">Ghost &amp; Contact: AUTO (&gt;30°)</button>
-      <button id="btn-jaw-bias" class="util-btn full-span active">Jaw Bias 0.7°: ON</button>
+      <button id="btn-jaw-bias" class="util-btn full-span">Jaw Bias 0.7°: OFF</button>
       <button id="btn-cam" class="util-btn full-span">Cam: Free 3D</button>
-      <button id="btn-reset-view" class="util-btn full-span">Reset View</button>
-      <button id="btn-enter-vr" class="util-btn full-span">Enter VR (Quest 3)</button>
     </div>
   </div>
 
-  <div id="blind-test-box" class="hud-section" data-hud-tab="drill">
+  <div id="blind-test-box" class="hud-section">
     <div class="section-hdr">Blind Sight-Test</div>
-    <button id="btn-blind-start" class="util-btn" style="margin-top:0;">Test: OFF</button>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;">
+      <button id="btn-blind-start" class="util-btn" style="margin-top:0;">Test: OFF</button>
+      <button id="btn-blind-reveal" class="util-btn" style="margin-top:0;">Reveal &amp; Grade</button>
+    </div>
     <button id="btn-walk-line" class="util-btn" style="margin-top:3px;">Walk: Potting Line (175cm)</button>
-    <div id="blind-guess-pad" aria-label="Blind angle guess buttons">
-      <div class="blind-pad-grid" id="blind-pad-grid"></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;margin-top:2px;">
-        <button id="blind-step-minus" class="blind-pad-btn" type="button">-1°</button>
-        <button id="blind-step-plus" class="blind-pad-btn" type="button">+1°</button>
-        <button id="blind-pad-grade" class="blind-pad-btn" type="button">Grade</button>
-      </div>
-    </div>
     <div id="sight-feedback" style="margin-top:5px;font-size:8.8px;color:#9dc2ab;line-height:1.35;text-align:center;"></div>
-  </div>
-  <div id="drill-box" class="hud-section" data-hud-tab="drill">
-    <div class="section-hdr">Angle Drill</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-bottom:3px;">
-      <select id="drill-color" style="min-width:0;width:100%;background:rgba(20,38,29,0.88);color:#e6f4ea;border:1px solid rgba(132,204,158,0.25);border-radius:4px;padding:2px 2px;font-size:7.6px;outline:none;">
-        <option value="any">Random</option>
-        <option value="yellow">Yellow</option>
-        <option value="green">Green</option>
-        <option value="brown">Brown</option>
-        <option value="blue">Blue</option>
-        <option value="pink">Pink</option>
-        <option value="black">Black</option>
-      </select>
-      <input id="drill-custom-deg" type="text" inputmode="numeric" maxlength="2" placeholder="°" title="Optional custom angle (0-78°)" style="min-width:0;width:100%;background:rgba(20,38,29,0.88);color:#fde68a;border:1px solid rgba(132,204,158,0.25);border-radius:4px;padding:2px 2px;font-size:7.8px;text-align:center;outline:none;user-select:text;" />
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px;">
-      <button id="btn-drill-fixed" class="util-btn active" style="margin-top:0;padding:4px 2px;font-size:7.6px;">Fixed Spot</button>
-      <button id="btn-drill-show" class="util-btn active" style="margin-top:0;padding:4px 2px;font-size:7.6px;">Random Spot</button>
-    </div>
+    <div id="bias-report" style="margin-top:3px;font-size:8.3px;color:#86efac;line-height:1.3;text-align:center;"></div>
   </div>
   <div id="play-status" style="margin-top:4px;font-size:8.5px;color:#9dc2ab;text-align:center;"></div>
 </div>
@@ -683,7 +523,7 @@ const state = {
   showObjPocketLine: true,
   showRef90: true,
   showRef1530: true,
-  jawBiasEnabled: true,
+  jawBiasEnabled: false,
   showCutDeg: true,
   standingLocked: false,
   walkToPottingLine: false,
@@ -724,17 +564,88 @@ try {
   fb.innerHTML = '<div><h2>WebGL Unavailable</h2><p style="margin-top:8px;color:#9dc2ab;">' + (err && err.message ? err.message : 'This build requires WebGL / Three.js support.') + '</p></div>';
   throw err;
 }
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.matchMedia('(pointer: coarse)').matches ? 1.75 : 2.0));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
 const MAX_ANISO = Math.min(renderer.capabilities.getMaxAnisotropy() || 8, 16);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.80;
 renderer.xr.enabled = true;
-renderer.xr.setReferenceSpaceType('viewer');
+renderer.xr.setReferenceSpaceType('local-floor');
 
+const INCH_TO_METER = 0.0254;
+const TABLE_FLOOR_Y = 0.85; // ~33.5" tournament table bed height in meters
 
 const scene = new THREE.Scene();
+const xrWorldGroup = new THREE.Group();
+xrWorldGroup.name = 'xrWorldGroup';
+scene.add(xrWorldGroup);
+
+const xrStatusBanner = document.createElement('div');
+xrStatusBanner.id = 'xr-status-banner';
+xrStatusBanner.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:25;background:rgba(8,16,12,0.88);color:#fde68a;border:1px solid rgba(253,230,138,0.35);border-radius:8px;padding:6px 10px;font-size:11px;font-weight:600;pointer-events:none;max-width:340px;';
+document.body.appendChild(xrStatusBanner);
+
+function updateXrBanner(msg) {
+  if (xrStatusBanner) xrStatusBanner.textContent = msg;
+}
+updateXrBanner('Checking WebXR support...');
+
+function mountSafeVrButton() {
+  if (document.getElementById('safe-vr-btn')) return;
+  const vrBtn = document.createElement('button');
+  vrBtn.id = 'safe-vr-btn';
+  vrBtn.type = 'button';
+  vrBtn.textContent = 'Enter VR';
+  vrBtn.style.cssText = 'position:fixed;bottom:12px;right:12px;z-index:25;padding:10px 16px;border-radius:8px;border:1px solid #fde68a;background:rgba(8,16,12,0.92);color:#fde68a;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,0.55);';
+  document.body.appendChild(vrBtn);
+
+  vrBtn.addEventListener('click', async () => {
+    const activeSession = renderer.xr.getSession();
+    if (activeSession) {
+      try { await activeSession.end(); } catch (_) {}
+      return;
+    }
+    if (!navigator.xr) {
+      updateXrBanner('navigator.xr unavailable — open via HTTPS or localhost.');
+      return;
+    }
+    try {
+      const session = await navigator.xr.requestSession('immersive-vr', {
+        optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking']
+      });
+      renderer.xr.setReferenceSpaceType('local-floor');
+      await renderer.xr.setSession(session);
+      vrBtn.textContent = 'Exit VR';
+      session.addEventListener('end', () => { vrBtn.textContent = 'Enter VR'; });
+    } catch (err) {
+      try {
+        const fallbackSession = await navigator.xr.requestSession('immersive-vr');
+        renderer.xr.setReferenceSpaceType('local');
+        await renderer.xr.setSession(fallbackSession);
+        vrBtn.textContent = 'Exit VR';
+        fallbackSession.addEventListener('end', () => { vrBtn.textContent = 'Enter VR'; });
+      } catch (err2) {
+        updateXrBanner('VR failed: ' + (err2 && err2.message ? err2.message : err2));
+      }
+    }
+  });
+}
+
+if (navigator.xr && navigator.xr.isSessionSupported) {
+  navigator.xr.isSessionSupported('immersive-vr').then(supported => {
+    if (supported) {
+      mountSafeVrButton();
+      updateXrBanner('WebXR VR ready — v78 VR walk-line, headset locomotion, ball grab & moveable angle readout ready.');
+    } else {
+      updateXrBanner('2D/3D mode active (immersive-vr not reported on this context).');
+    }
+  }).catch(() => {
+    updateXrBanner('2D/3D mode active (WebXR check unavailable on file://).');
+  });
+} else {
+  updateXrBanner('2D/3D mode active (navigator.xr unavailable; use HTTPS for VR).');
+}
 scene.background = new THREE.Color(0x120d0a);
 scene.fog = new THREE.FogExp2(0x120d0a, 0.0024);
 
@@ -776,7 +687,7 @@ function createSnookerEnvMap(renderer) {
 }
 scene.environment = createSnookerEnvMap(renderer);
 
-const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 1.2, 900);
+const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.5, 900);
 const camPos = new THREE.Vector3(0, 29.0, -48.5 + 66.0);
 const camTarget = new THREE.Vector3(0, 0.9, -56.0);
 camera.position.copy(camPos);
@@ -1044,7 +955,7 @@ function createWalnutTexture() {
 
 // Lighting (broadcast match-table canopy: broad overhead softbox + subtle rim/fill)
 const hemi = new THREE.HemisphereLight(0xeef7f0, 0x120c07, 0.58);
-scene.add(hemi);
+xrWorldGroup.add(hemi);
 
 const dirLight = new THREE.DirectionalLight(0xfff6e8, 1.15);
 dirLight.position.set(0, 148, 4);
@@ -1059,7 +970,7 @@ dirLight.shadow.camera.top = 78;
 dirLight.shadow.camera.bottom = -78;
 dirLight.shadow.bias = -0.0004;
 dirLight.shadow.normalBias = 0.015;
-scene.add(dirLight);
+xrWorldGroup.add(dirLight);
 
 // World Snooker Tour / LED linear canopy lighting:
 // Broad, low-shadow overhead wash with soft diffused fill so balls get a continuous light-bar reflection
@@ -1086,15 +997,15 @@ for (const zOff of [-48, -24, 0, 24, 48]) {
 
 const fillLight = new THREE.DirectionalLight(0xdcece2, 0.22);
 fillLight.position.set(-60, 48, 0);
-scene.add(fillLight);
+xrWorldGroup.add(fillLight);
 
 const rimLight = new THREE.DirectionalLight(0xfff1dc, 0.22);
 rimLight.position.set(60, 48, 0);
-scene.add(rimLight);
+xrWorldGroup.add(rimLight);
 
 // Table group
 const tableGroup = new THREE.Group();
-scene.add(tableGroup);
+xrWorldGroup.add(tableGroup);
 
 const clothTex = createClothTexture();
 const clothBumpTex = createClothBumpTexture();
@@ -1226,13 +1137,13 @@ const walnutBumpTex = createWalnutBumpTexture();
 const railMat = new THREE.MeshPhysicalMaterial({
   map: walnutTex,
   bumpMap: walnutBumpTex,
-  bumpScale: 0.075,
-  color: 0xa6704c,
-  roughness: 0.34,
-  metalness: 0.03,
-  clearcoat: 0.72,
-  clearcoatRoughness: 0.19,
-  reflectivity: 0.80,
+  bumpScale: 0.055,
+  color: 0xb07d59,
+  roughness: 0.42,
+  metalness: 0.02,
+  clearcoat: 0.45,
+  clearcoatRoughness: 0.28,
+  reflectivity: 0.65,
   polygonOffset: true,
   polygonOffsetFactor: 1,
   polygonOffsetUnits: 1
@@ -1388,6 +1299,13 @@ for (const signX of [-1, 1]) {
     cushMesh.receiveShadow = true;
     tableGroup.add(cushMesh);
   }
+}
+
+// Subtle visual jaw-clearance corridor guides on the cloth (toggleable with Object -> Pocket)
+const jawGuideGroup = new THREE.Group();
+xrWorldGroup.add(jawGuideGroup);
+function updateJawGuides(p, t, pt) {
+  jawGuideGroup.clear();
 }
 
 // Calibrated against 5.JPG (4.JPG overlay on 6.JPG): wider braided net funnel, bolder peach-tan outer cap & clean jaw curves
@@ -1662,7 +1580,20 @@ for (const p of POCKETS) {
     pGroup.add(midNet);
   }
 
-  // Corner pocket-jaw brass accent studs removed
+  // Subtle antique brass pocket-jaw accent studs (corner pockets only; no dot on middle leather)
+  if (isCorner) {
+    const studGeo = new THREE.SphereGeometry(0.14, 12, 10);
+    for (const sgn of [-1, 1]) {
+      const tanX = -outZ, tanZ = outX;
+      const stud = new THREE.Mesh(studGeo, brassMat);
+      stud.position.set(
+        p.x + outX * 1.55 + tanX * sgn * 2.25,
+        1.54,
+        p.z + outZ * 1.55 + tanZ * sgn * 2.25
+      );
+      pGroup.add(stud);
+    }
+  }
 
   tableGroup.add(pGroup);
 }
@@ -1712,11 +1643,11 @@ for (const sx of [-7.5, 7.5]) {
   strip.position.set(sx, 54.82, 0);
   canopyShadeGroup.add(strip);
 }
-scene.add(canopyShadeGroup);
+xrWorldGroup.add(canopyShadeGroup);
 
 const cueMesh = makeBallMesh(0xf7f3e8, true);
 const targetMesh = makeBallMesh(state.targetType.color, false);
-scene.add(cueMesh, targetMesh);
+xrWorldGroup.add(cueMesh, targetMesh);
 
 
 
@@ -1741,7 +1672,7 @@ function makeContactShadowMesh() {
 }
 const cueShadowMesh = makeContactShadowMesh();
 const targetShadowMesh = makeContactShadowMesh();
-scene.add(cueShadowMesh, targetShadowMesh);
+xrWorldGroup.add(cueShadowMesh, targetShadowMesh);
 
 
 
@@ -1780,51 +1711,16 @@ function getPocketJawTarget(p, t) {
     baseZ = farJawZ;
   }
 
-  // Optional 0.7° jaw-bias shift applied directly to the pocket-jaw target point
-  if (state.jawBiasEnabled && t) {
+  // Single-source-of-truth optional 0.7° corner jaw-bias shift
+  if (state.jawBiasEnabled && t && p.kind === 'corner') {
     const vx = baseX - t.x;
     const vz = baseZ - t.z;
     const dist = Math.hypot(vx, vz) || 0.001;
-    const isCornerBias = p.kind === 'corner';
-    // Base corner jaw-bias sign (verified for Black -> TL/TR);
-    // Pink -> TL/TR has 0 (same as Jaw Bias OFF); BL/BR flipped;
-    // Black, Green -> BL/BR flipped;
-    // Blue -> BL/BR flipped (TL/TR at base sign);
-    // Brown -> kept at base sign.
-    let jawSign = (p.id === 'TL' || p.id === 'BR') ? -1 : 1;
-    const targetId = state.targetType && state.targetType.id;
-    const isBottomCorner = p.id === 'BL' || p.id === 'BR';
-    const isPinkTopCorner = targetId === 'pink' && (p.id === 'TL' || p.id === 'TR');
-    const isTopCorner = p.id === 'TL' || p.id === 'TR';
-    const isBaulkSide =
-      targetId === 'yellow' || targetId === 'green' || targetId === 'brown';
-    const isBlackBottomCorner = targetId === 'black' && isBottomCorner;
-    const needsCornerFlip =
-      (targetId === 'pink' || targetId === 'green' || targetId === 'blue') &&
-      isBottomCorner;
-    const needsBlueTopFlip = targetId === 'blue' && isTopCorner;
-    if (isCornerBias && (needsCornerFlip || needsBlueTopFlip)) {
-      jawSign *= -1;
-    }
-    if (isCornerBias && isBaulkSide) {
-      jawSign *= -1;
-    }
-    const isBrownBottomCorner = targetId === 'brown' && isBottomCorner;
-    const isGreenBottomCorner = targetId === 'green' && isBottomCorner;
-    const isYellowBottomCorner = targetId === 'yellow' && isBottomCorner;
-    const biasDeg = isCornerBias
-      ? (isPinkTopCorner || isBrownBottomCorner || isGreenBottomCorner || isYellowBottomCorner
-          ? 0
-          : (isBlackBottomCorner ? -0.7 : 0.7))
-      : 0;
-
-
-    const rad = (jawSign * biasDeg * Math.PI) / 180;
+    const jawSign = (p.id === 'TL' || p.id === 'BR') ? -1 : 1;
+    const rad = (jawSign * 0.7 * Math.PI) / 180;
     const c = Math.cos(rad), s = Math.sin(rad);
-    const rvx = vx * c - vz * s;
-    const rvz = vx * s + vz * c;
-    baseX = t.x + (rvx / dist) * dist;
-    baseZ = t.z + (rvz / dist) * dist;
+    baseX = t.x + vx * c - vz * s;
+    baseZ = t.z + vx * s + vz * c;
   }
 
   return {
@@ -1891,6 +1787,13 @@ function computeJawVisibilityBias(p, t, c) {
   };
 }
 
+function getCueSideSign(geo, cuePos) {
+  const px = -geo.uBPz, pz = geo.uBPx;
+  const perpDot = (cuePos.x - geo.ghostX) * px + (cuePos.z - geo.ghostZ) * pz;
+  if (Math.abs(perpDot) > 0.05) return perpDot < 0 ? -1 : 1;
+  return activeCueSide || -1;
+}
+
 function computePottingGeometry() {
   const p = state.pocket, t = state.target, c = state.cue;
   const pt = getPocketJawTarget(p, t);
@@ -1907,9 +1810,46 @@ function computePottingGeometry() {
 
   const dot = Math.max(-1, Math.min(1, uCGx * uBPx + uCGz * uBPz));
   const cutDeg = (Math.acos(dot) * 180) / Math.PI;
+  const cutRad = (cutDeg * Math.PI) / 180;
+  // Determine cue-ball side relative to potting line (-1 left, +1 right)
+  const px = -uBPz, pz = uBPx;
+  const sideSign = ((c.x - ghostX) * px + (c.z - ghostZ) * pz) < 0 ? -1 : 1;
+  // Cling/friction throw (approx 2.2 deg peak around ~35-45 deg) + gear-effect spin throw
+  const clingThrowDeg = 2.2 * Math.sin(2 * cutRad);
+  const spinThrowDeg = (state.sideSpin || 0) * 1.4 * Math.sin(cutRad);
+  const netThrowDeg = clingThrowDeg + spinThrowDeg;
+  // Cue-ball tangent (90 deg stun exit) & screw/follow blend
+  const tanX = sideSign * px, tanZ = sideSign * pz;
+  const screwBlend = state.verticalSpin || 0; // -1 screw back, +1 follow through
+  const exitX = tanX * 0.82 - uBPx * (screwBlend * 0.58);
+  const exitZ = tanZ * 0.82 - uBPz * (screwBlend * 0.58);
+  const eLen = Math.hypot(exitX, exitZ) || 1;
   const impossible = cutDeg >= 89.5;
+  // Opt-in 0.7° jaw-bias aiming point on corner pockets only (middle pockets stay unbiased)
+  // Top corners (TL: -0.7, TR: +0.7) keep current sign; bottom corners inverted (BL: +0.7, BR: -0.7)
+  const isCornerBias = p.kind === 'corner';
+  const jawSign = (p.id === 'TL' || p.id === 'BR') ? -1 : 1;
+  const biasDeg = isCornerBias ? 0.7 : 0;
+  const biasRad = (jawSign * biasDeg * Math.PI) / 180;
+  const cB = Math.cos(biasRad), sB = Math.sin(biasRad);
+  const biasUBPx = uBPx * cB + uBPz * sB;
+  const biasUBPz = -uBPx * sB + uBPz * cB;
+  const biasGhostX = t.x - biasUBPx * (BALL_R * 2);
+  const biasGhostZ = t.z - biasUBPz * (BALL_R * 2);
+  const biasPocketX = t.x + biasUBPx * distBP;
+    const jawVis = computeJawVisibilityBias(p, t, c);
+const biasPocketZ = t.z + biasUBPz * distBP;
+
   return {
-    ghostX, ghostZ, distBP, distCG, uBPx, uBPz, cutDeg, impossible, pocketTarget: pt
+    ghostX, ghostZ, distBP, distCG, uBPx, uBPz, cutDeg, impossible, pocketTarget: pt,
+    sideSign, clingThrowDeg, spinThrowDeg, netThrowDeg,
+    exitX: exitX / eLen, exitZ: exitZ / eLen,
+    jawBiasTarget: { x: jawVis.x, z: jawVis.z },
+    jawBiasGhost: {
+      x: t.x - ((jawVis.x - t.x) / (Math.hypot(jawVis.x - t.x, jawVis.z - t.z) || 1)) * (BALL_R * 2),
+      z: t.z - ((jawVis.z - t.z) / (Math.hypot(jawVis.x - t.x, jawVis.z - t.z) || 1)) * (BALL_R * 2)
+    },
+    jawVis
   };
 }
 
@@ -1935,18 +1875,13 @@ function computeStandingCueSightline() {
 
 function computePottingLineSightline() {
   const geo = computePottingGeometry();
-  const uBPx = geo.uBPx, uBPz = geo.uBPz;
-  const dx = -uBPx, dz = -uBPz;
+  // Unit vector from pocket -> object ball -> backward extension (potting line)
+  const dx = -geo.uBPx;
+  const dz = -geo.uBPz;
   const railOuterX = HALF_W + railThick;
   const railOuterZ = HALF_L + railThick;
 
-  // Walk around the outside of the table: raycast from the object ball along the potting line
-  // to the outer walnut rail edge, then step ~150 cm (~59.0 in) outside the rail.
-  // Also clamp to a sensible max walk distance so diagonal shots don't wander far away.
-  const walkFromRail = 59.0; // ~150 cm outside the walnut rail
-  const maxWalkDist = 115.0; // prevents runaway diagonal distances
-  const minClearance = 10.0; // never clip inside the wooden rail
-
+  // Distance from object ball to outer rail along backward potting line
   let tExit = 0;
   const tCandidates = [];
   if (dx < -1e-5) tCandidates.push((-railOuterX - state.target.x) / dx);
@@ -1956,29 +1891,13 @@ function computePottingLineSightline() {
   const posHits = tCandidates.filter(t => t > 0);
   if (posHits.length > 0) tExit = Math.min(...posHits);
 
-  let backDist = Math.min(maxWalkDist, tExit + walkFromRail);
-  let px = state.target.x + dx * backDist;
-  let pz = state.target.z + dz * backDist;
+  // 175 cm standing sightline: ~155 cm (61 in) behind cue ball along the potting line
+  const minDist = 61.0;
+  const cueProjAlongBack = Math.max(0, (state.cue.x - state.target.x) * dx + (state.cue.z - state.target.z) * dz);
+  const backDist = Math.min(145.0, Math.max(cueProjAlongBack + minDist, tExit + 24.0));
 
-  // Guarantee we are strictly outside the outer wooden rail perimeter
-  const distXOutside = Math.abs(px) - railOuterX;
-  const distZOutside = Math.abs(pz) - railOuterZ;
-  if (Math.max(distXOutside, distZOutside) < minClearance) {
-    // Push outward along the potting line just enough to clear the rail, capped at maxWalkDist
-    for (let i = 0; i < 16; i++) {
-      const needX = railOuterX + minClearance - Math.abs(px);
-      const needZ = railOuterZ + minClearance - Math.abs(pz);
-      if (needX <= 0 && needZ <= 0) break;
-      const step = Math.max(
-        needX > 0 && Math.abs(dx) > 1e-4 ? needX / Math.abs(dx) : 0,
-        needZ > 0 && Math.abs(dz) > 1e-4 ? needZ / Math.abs(dz) : 0
-      );
-      backDist = Math.min(maxWalkDist, backDist + Math.max(2.0, step + 1.0));
-      px = state.target.x + dx * backDist;
-      pz = state.target.z + dz * backDist;
-      if (backDist >= maxWalkDist - 1e-3) break;
-    }
-  }
+  const px = state.target.x + dx * backDist;
+  const pz = state.target.z + dz * backDist;
 
   return {
     px,
@@ -1987,6 +1906,8 @@ function computePottingLineSightline() {
     lx: geo.pocketTarget.x,
     ly: BALL_Y * 0.85,
     lz: geo.pocketTarget.z,
+    dx,
+    dz,
     geo
   };
 }
@@ -2056,16 +1977,9 @@ function updateCamera(dt) {
     baseCueZ + fuz * lookDist + rightZ * panOffsetX + fuz * panOffsetZ
   );
 
-  const railOuterX = HALF_W + railThick + 6.0;
-  const railOuterZ = HALF_L + railThick + 6.0;
-  const camOutsideTable = (Math.abs(camPos.x) > railOuterX || Math.abs(camPos.z) > railOuterZ) && state.camMode === 0 && !state.dragging;
-
   if (isDraggingBall) {
     camPos.copy(desiredPos);
     camTarget.copy(desiredTarget);
-  } else if (camOutsideTable) {
-    // Keep outside-table ~150cm standing view stable until user orbits/drags/walks
-    camTarget.lerp(desiredTarget, 1 - Math.exp(-dt * 8.0));
   } else {
     const lerp = 1 - Math.exp(-dt * 12.0);
     camPos.lerp(desiredPos, lerp);
@@ -2151,15 +2065,6 @@ function strokeSegmentExcludingBalls(pA, pB, discs, strokeStyle, lineWidth, dash
 
 function drawOverlay(geo) {
   octx.clearRect(0, 0, overlay.width, overlay.height);
-  const w = overlay.width, h = overlay.height;
-  if (w > 0 && h > 0) {
-    const vig = octx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.28, w * 0.5, h * 0.5, Math.max(w, h) * 0.68);
-    vig.addColorStop(0, 'rgba(0,0,0,0)');
-    vig.addColorStop(0.65, 'rgba(2,6,4,0.14)');
-    vig.addColorStop(1, 'rgba(2,6,4,0.46)');
-    octx.fillStyle = vig;
-    octx.fillRect(0, 0, w, h);
-  }
   const discs = getBallScreenDiscs();
 
   // 1. Object -> Pocket (8 ball-diameters extension)
@@ -2264,13 +2169,8 @@ function drawOverlay(geo) {
 
       strokeSegmentExcludingBalls(
         pCue, pGhost, discs,
-        'rgba(0, 0, 0, 0.38)',
-        3.6, [7, 5]
-      );
-      strokeSegmentExcludingBalls(
-        pCue, pGhost, discs,
         aimColor,
-        2.25, [7, 5]
+        2.2, [7, 5]
       );
     }
   }
@@ -2341,6 +2241,28 @@ function screenToTable(clientX, clientY) {
   if (!raycaster.ray.intersectPlane(tablePlane, hit)) return null;
   return { x: hit.x, z: hit.z };
 }
+function clampCueToReferenceSquare(x, z) {
+  const geo = computePottingGeometry();
+  const gx = geo.ghostX, gz = geo.ghostZ;
+  const bx = -geo.uBPx, bz = -geo.uBPz; // backward along potting line from ghost ball
+  const px = -geo.uBPz, pz = geo.uBPx;  // perpendicular axis
+  const s = activeCueSide || -1;
+  const eff = BALL_R * 2 * 6.5;
+
+  const dx = x - gx, dz = z - gz;
+  // Project onto backward axis (must stay >= 0 so cue ball is behind ghost ball, not past 90 deg)
+  let alongBack = dx * bx + dz * bz;
+  alongBack = Math.max(BALL_R * 2.2, Math.min(eff, alongBack));
+
+  // Project onto active side's perpendicular axis (inside [0, eff])
+  let alongSide = (dx * px + dz * pz) * s;
+  alongSide = Math.max(0, Math.min(eff, alongSide));
+
+  const sqX = gx + bx * alongBack + (s * px) * alongSide;
+  const sqZ = gz + bz * alongBack + (s * pz) * alongSide;
+  return clampToTable(sqX, sqZ);
+}
+
 function clampToTable(x, z) {
   // Cushions protrude inward by cushW (1.8") from HALF_W / HALF_L
   const pad = cushW + BALL_R + 0.05;
@@ -2403,6 +2325,22 @@ function alignCueStraight(distFromTarget = 14.0) {
   );
   state.cue.x = clamped.x;
   state.cue.z = clamped.z;
+  state.aimOffsetX = 0;
+  state.aimOffsetZ = 0;
+  state.standingLocked = false;
+  if (typeof vrMenuState !== 'undefined' && vrMenuState) {
+    vrMenuState.labelOffset = { x: 0, y: 12, z: 0 };
+  }
+  if (typeof cueMesh !== 'undefined') {
+    cueMesh.position.set(state.cue.x, BALL_Y, state.cue.z);
+    cueMesh.updateMatrixWorld(true);
+  }
+  if (typeof vrMenuState !== 'undefined' && vrMenuState && typeof updateVrGuides === 'function') {
+    updateVrGuides(computePottingGeometry());
+  }
+  if (typeof vrMenuState !== 'undefined' && vrMenuState && typeof drawVrMenuCanvas === 'function') {
+    drawVrMenuCanvas();
+  }
 }
 
 function buildColorButtons() {
@@ -2645,78 +2583,6 @@ document.getElementById('btn-cam').addEventListener('click', e => {
     camera.lookAt(camTarget);
   }
 });
-const btnResetView = document.getElementById('btn-reset-view');
-function computeResetBehindTableSightline() {
-  const geo = computePottingGeometry();
-  const dx = geo.pocketTarget.x - state.target.x;
-  const dz = geo.pocketTarget.z - state.target.z;
-  const len = Math.hypot(dx, dz) || 1;
-  const fux = dx / len;
-  const fuz = dz / len;
-
-  const railOuterX = HALF_W + railThick;
-  const railOuterZ = HALF_L + railThick;
-  const backDx = -fux;
-  const backDz = -fuz;
-
-  let tExit = 0;
-  const hits = [];
-  if (backDx < -1e-5) hits.push((-railOuterX - state.target.x) / backDx);
-  if (backDx >  1e-5) hits.push(( railOuterX - state.target.x) / backDx);
-  if (backDz < -1e-5) hits.push((-railOuterZ - state.target.z) / backDz);
-  if (backDz >  1e-5) hits.push(( railOuterZ - state.target.z) / backDz);
-  const posHits = hits.filter(t => t > 0);
-  if (posHits.length > 0) tExit = Math.min(...posHits);
-
-  // ~150 cm (~59.0 in) outside the outer walnut rail behind the table
-  const dist150cm = 59.0;
-  let px = state.target.x + backDx * (tExit + dist150cm);
-  let pz = state.target.z + backDz * (tExit + dist150cm);
-
-  // Keep camera strictly outside the outer rail perimeter
-  const minClear = 12.0;
-  if (Math.abs(px) < railOuterX + minClear && Math.abs(pz) < railOuterZ + minClear) {
-    const pushX = (railOuterX + minClear) / (Math.abs(backDx) || 0.25);
-    const pushZ = (railOuterZ + minClear) / (Math.abs(backDz) || 0.25);
-    const d = Math.min(130, Math.max(tExit + dist150cm, Math.min(pushX, pushZ)));
-    px = state.target.x + backDx * d;
-    pz = state.target.z + backDz * d;
-  }
-
-  return {
-    px,
-    py: 34.9, // 175 cm standing eye height above table plane
-    pz,
-    lx: state.target.x + fux * 18.0,
-    ly: BALL_Y * 0.85,
-    lz: state.target.z + fuz * 18.0
-  };
-}
-
-if (btnResetView) {
-  btnResetView.addEventListener('click', () => {
-    state.zoomDist = 135.2;
-    state.stanceT = 0;
-    state.orbitPitch = 0.2092;
-    state.orbitYaw = 0;
-    state.panX = 0;
-    state.panZ = 0;
-    state.walkToPottingLine = false;
-    state.camMode = 0;
-    state.standingLocked = false;
-    const btnCam = document.getElementById('btn-cam');
-    if (btnCam) btnCam.textContent = 'Cam: Free 3D';
-    syncWalkButtonUI();
-
-    const rl = computeResetBehindTableSightline();
-    camPos.set(rl.px, rl.py, rl.pz);
-    camTarget.set(rl.lx, rl.ly, rl.lz);
-    camera.fov = 34;
-    camera.updateProjectionMatrix();
-    camera.position.copy(camPos);
-    camera.lookAt(camTarget);
-  });
-}
 
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 // Mobile-only HUD collapse toggle
@@ -2724,6 +2590,37 @@ const hudControlsEl = document.getElementById('hud-controls');
 if (hudControlsEl) {
   hudControlsEl.addEventListener('pointerdown', e => { e.stopPropagation(); });
   hudControlsEl.addEventListener('touchstart', e => { e.stopPropagation(); }, { passive: true });
+}
+
+// Desktop movable HUD drag bar
+const hudDragBar = document.getElementById('hud-drag-bar');
+if (hudDragBar && hudControlsEl) {
+  let hudDragging = false, hudStartX = 0, hudStartY = 0, hudOrigLeft = 0, hudOrigTop = 0;
+  hudDragBar.addEventListener('pointerdown', e => {
+    e.stopPropagation();
+    hudDragging = true;
+    const rect = hudControlsEl.getBoundingClientRect();
+    hudStartX = e.clientX;
+    hudStartY = e.clientY;
+    hudOrigLeft = rect.left;
+    hudOrigTop = rect.top;
+    hudControlsEl.style.right = 'auto';
+    hudControlsEl.style.left = hudOrigLeft + 'px';
+    hudControlsEl.style.top = hudOrigTop + 'px';
+    hudDragBar.setPointerCapture(e.pointerId);
+  });
+  hudDragBar.addEventListener('pointermove', e => {
+    if (!hudDragging) return;
+    e.stopPropagation();
+    const nx = Math.max(4, Math.min(window.innerWidth - 140, hudOrigLeft + (e.clientX - hudStartX)));
+    const ny = Math.max(4, Math.min(window.innerHeight - 80, hudOrigTop + (e.clientY - hudStartY)));
+    hudControlsEl.style.left = nx + 'px';
+    hudControlsEl.style.top = ny + 'px';
+  });
+  hudDragBar.addEventListener('pointerup', e => {
+    hudDragging = false;
+    try { hudDragBar.releasePointerCapture(e.pointerId); } catch (_) {}
+  });
 }
 const hudMobileToggle = document.getElementById('hud-mobile-toggle');
 const isMobileLayout = () => window.matchMedia('(max-width: 820px), (pointer: coarse)').matches;
@@ -2736,22 +2633,6 @@ if (hudMobileToggle && hudControlsEl) {
     const collapsed = hudControlsEl.classList.toggle('mobile-collapsed');
     hudMobileToggle.textContent = collapsed ? '☰ Menu' : '✕ Close';
   });
-}
-
-const hudTabBtns = document.querySelectorAll('#hud-tabs .hud-tab-btn');
-const hudTabSections = document.querySelectorAll('#hud-controls .hud-section[data-hud-tab]');
-function applyHudTab(tabName) {
-  hudTabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
-  hudTabSections.forEach(sec => {
-    sec.setAttribute('data-tab-hidden', sec.dataset.hudTab === tabName ? 'false' : 'true');
-  });
-}
-if (hudTabBtns.length) {
-  hudTabBtns.forEach(btn => {
-    btn.addEventListener('pointerdown', e => e.stopPropagation());
-    btn.addEventListener('click', () => applyHudTab(btn.dataset.tab));
-  });
-  applyHudTab('setup');
 }
 
 // Multi-touch support for Android/mobile: pinch-to-zoom & 2-finger pan
@@ -2910,6 +2791,9 @@ window.addEventListener('pointermove', e => {
   } else if (state.dragging === 'target') {
     state.target.x = clamped.x;
     state.target.z = clamped.z;
+  } else if (state.dragging === 'aim' && state.aimPoint) {
+    state.aimPoint.x = Math.max(-HALF_W - 2, Math.min(HALF_W + 2, hit.x));
+    state.aimPoint.z = Math.max(-HALF_L - 2, Math.min(HALF_L + 2, hit.z));
   }
 });
 window.addEventListener('pointerup', () => { state.dragging = null; state.ballDragAnchor = null; canvas.classList.remove('dragging'); });
@@ -2940,64 +2824,9 @@ resize();
 buildColorButtons(); buildPocketButtons(); initSideButtons(); buildAngleButtons(); alignCueStraight(14.0);
 
 
-
-const blindGuessPadEl = document.getElementById('blind-guess-pad');
-const blindPadGridEl = document.getElementById('blind-pad-grid');
-let blindGuessValue = null;
-
-function syncBlindPadActive() {
-  if (!blindPadGridEl) return;
-  blindPadGridEl.querySelectorAll('.blind-pad-btn').forEach(btn => {
-    btn.classList.toggle('active', blindGuessValue !== null && Number(btn.dataset.deg) === blindGuessValue);
-  });
-}
-
-function setBlindGuess(deg) {
-  const clamped = Math.max(0, Math.min(89, Math.round(deg)));
-  blindGuessValue = clamped;
-  cutDegInput.value = String(clamped);
-  syncBlindPadActive();
-}
-
-function showBlindGuessPad(show) {
-  if (!blindGuessPadEl) return;
-  blindGuessPadEl.classList.toggle('open', !!show);
-  if (show) {
-    blindGuessValue = null;
-    syncBlindPadActive();
-  }
-}
-
-if (blindPadGridEl) {
-  const guessPresets = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 55, 65];
-  for (const deg of guessPresets) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'blind-pad-btn';
-    btn.dataset.deg = String(deg);
-    btn.textContent = `${deg}°`;
-    btn.addEventListener('pointerdown', e => e.stopPropagation());
-    btn.addEventListener('click', () => setBlindGuess(deg));
-    blindPadGridEl.appendChild(btn);
-  }
-}
-const blindMinusBtn = document.getElementById('blind-step-minus');
-const blindPlusBtn = document.getElementById('blind-step-plus');
-const blindGradeBtn = document.getElementById('blind-pad-grade');
-if (blindMinusBtn) {
-  blindMinusBtn.addEventListener('pointerdown', e => e.stopPropagation());
-  blindMinusBtn.addEventListener('click', () => setBlindGuess((blindGuessValue ?? 30) - 1));
-}
-if (blindPlusBtn) {
-  blindPlusBtn.addEventListener('pointerdown', e => e.stopPropagation());
-  blindPlusBtn.addEventListener('click', () => setBlindGuess((blindGuessValue ?? 30) + 1));
-}
-if (blindGradeBtn) {
-  blindGradeBtn.addEventListener('pointerdown', e => e.stopPropagation());
-  blindGradeBtn.addEventListener('click', () => revealAndGradeBlind());
-}
-
 const btnBlindStart = document.getElementById('btn-blind-start');
+const btnBlindReveal = document.getElementById('btn-blind-reveal');
+const sightScoreEl = document.getElementById('sight-score');
 const sightFeedbackEl = document.getElementById('sight-feedback');
 
 function syncToggleButtonsUI() {
@@ -3087,10 +2916,9 @@ function startBlindRound() {
   cutDegInput.placeholder = '??';
   btnBlindStart.textContent = 'Next Blind';
   btnBlindStart.classList.add('active');
-  sightFeedbackEl.textContent = '';
+  sightFeedbackEl.textContent = 'Use "Walk: Potting Line" (175cm) to inspect, then walk back & guess °.';
   sightFeedbackEl.style.color = '#9dc2ab';
   sightFeedbackEl.style.fontWeight = '';
-  showBlindGuessPad(true);
 }
 
 
@@ -3117,7 +2945,7 @@ btnBlindStart.addEventListener('click', startBlindRound);
 
 
 
-function revealAndGradeBlind() {
+btnBlindReveal.addEventListener('click', () => {
   const geo = computePottingGeometry();
   const actual = Math.round(geo.cutDeg);
   const guess = parseFloat(cutDegInput.value);
@@ -3143,18 +2971,22 @@ function revealAndGradeBlind() {
     blindState.signedErr += signed;
     if (err <= 3) blindState.hits += 1;
     blindState.gradedThisRound = true;
+    const bias = (blindState.signedErr / blindState.attempts).toFixed(1);
+    const biasLbl = Number(bias) > 0.8 ? 'Over-cut bias' : (Number(bias) < -0.8 ? 'Under-cut bias' : 'Balanced');
+    if (sightScoreEl) sightScoreEl.textContent = `${blindState.hits}/${blindState.attempts}`;
     const isSpotOn = err <= 2;
     const tag = isSpotOn ? 'Spot on!' : err <= 5 ? 'Close' : 'Off';
     sightFeedbackEl.textContent = `${tag}: actual ${actual}° (err ${err}°)`;
     sightFeedbackEl.style.color = isSpotOn ? '#4ade80' : '#f87171';
     sightFeedbackEl.style.fontWeight = '700';
+    const biasEl = document.getElementById('bias-report');
+    if (biasEl) biasEl.textContent = `${biasLbl} (${Number(bias) >= 0 ? '+' : ''}${bias}°)`;
   } else {
     sightFeedbackEl.textContent = `Actual: ${actual}° (type a guess before Reveal to score)`;
     sightFeedbackEl.style.color = '#9dc2ab';
     sightFeedbackEl.style.fontWeight = '';
   }
   blindState.active = false;
-  showBlindGuessPad(false);
   state.walkToPottingLine = false;
   syncWalkButtonUI();
   activeAnglePreset = actual;
@@ -3162,773 +2994,794 @@ function revealAndGradeBlind() {
   buildAngleButtons();
   btnBlindStart.textContent = 'Test: OFF';
   btnBlindStart.classList.remove('active');
-}
+});
 
 cutDegInput.addEventListener('keydown', e => {
   if (e.key === 'Enter' && blindState.active) {
     e.preventDefault();
-    revealAndGradeBlind();
+    btnBlindReveal.click();
   }
 }, true);
 
 
-// --- Angle Drill (Random Spot — Learn Mode, non-blind) ---
-const drillColorSel = document.getElementById('drill-color');
-const drillCustomDegInput = document.getElementById('drill-custom-deg');
-const btnDrillShow = document.getElementById('btn-drill-show');
-const drillFeedbackEl = document.getElementById('drill-feedback');
+// 3D VR Aim / Ghost / Readout helpers (visible inside immersive-vr sessions)
+const vrGuideGroup = new THREE.Group();
+xrWorldGroup.add(vrGuideGroup);
 
-if (drillCustomDegInput) {
-  drillCustomDegInput.addEventListener('pointerdown', e => e.stopPropagation());
-  drillCustomDegInput.addEventListener('input', () => {
-    let digits = drillCustomDegInput.value.replace(/[^0-9]/g, '').slice(0, 2);
-    if (digits !== '' && parseInt(digits, 10) > 78) digits = '78';
-    if (drillCustomDegInput.value !== digits) drillCustomDegInput.value = digits;
+function makeVrLine(colorHex, radius = 0.14) {
+  const geo = new THREE.CylinderGeometry(radius, radius, 1, 8);
+  geo.rotateX(Math.PI / 2);
+  const mat = new THREE.MeshBasicMaterial({
+    color: colorHex,
+    transparent: true,
+    opacity: 0.85,
+    depthTest: true,
+    depthWrite: false
   });
-  drillCustomDegInput.addEventListener('keydown', e => {
-    e.stopPropagation();
-    if (e.key === 'Enter') {
-      generateRandomAngleSpot();
-      drillCustomDegInput.blur();
-    }
-  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.renderOrder = 12;
+  mesh.userData.setPoints = (a, b) => {
+    const pa = a.clone();
+    const pb = b.clone();
+    pa.y = BALL_Y;
+    pb.y = BALL_Y;
+    const dir = new THREE.Vector3().subVectors(pb, pa);
+    const len = dir.length();
+    if (len < 1e-4) { mesh.visible = false; return; }
+    mesh.visible = true;
+    mesh.position.copy(pa).add(pb).multiplyScalar(0.5);
+    mesh.scale.set(1, 1, len);
+    mesh.lookAt(pb);
+  };
+  return mesh;
 }
+const vrCueLine = makeVrLine(0xffffff, 0.22);
+const vrObjLine = makeVrLine(0x38bdf8, 0.22);
+const vrRef15Line = makeVrLine(0x7dd3fc, 0.15);
+const vrRef30Line = makeVrLine(0xa7f3d0, 0.15);
+const vrRef45Line = makeVrLine(0xf472b6, 0.17);
+const vrRef90Line = makeVrLine(0xf472b6, 0.17);
+const vrGhostRing = new THREE.Mesh(
+  new THREE.RingGeometry(BALL_R * 0.88, BALL_R * 1.04, 36),
+  new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.72 })
+);
+vrGhostRing.rotation.x = -Math.PI / 2;
+vrGuideGroup.add(vrCueLine, vrObjLine, vrRef15Line, vrRef30Line, vrRef45Line, vrRef90Line, vrGhostRing);
 
-function generateRandomAngleSpot() {
-  // If currently in Blind Test, exit blind mode so guides and angle are visible
-  if (typeof blindState !== 'undefined' && blindState.active) {
-    blindState.active = false;
-    if (blindState.savedToggles) {
-      state.showCutDeg = blindState.savedToggles.showCutDeg;
-      state.showAimLine = blindState.savedToggles.showAimLine;
-      state.showObjPocketLine = blindState.savedToggles.showObjPocketLine;
-      state.showRef90 = blindState.savedToggles.showRef90;
-      state.showRef1530 = blindState.savedToggles.showRef1530;
-      state.showGhostSight = blindState.savedToggles.showGhostSight;
-      syncToggleButtonsUI();
-      syncGhostButtonUI();
-    }
-    document.querySelectorAll('#angle-grid .angle-btn').forEach(b => {
-      b.disabled = false; b.style.opacity = ''; b.style.pointerEvents = '';
-    });
-    btnBlindStart.textContent = 'Test: OFF';
-    btnBlindStart.classList.remove('active');
+const vrLabelCanvas = document.createElement('canvas');
+vrLabelCanvas.width = 256;
+vrLabelCanvas.height = 128;
+const vrLabelCtx = vrLabelCanvas.getContext('2d');
+const vrLabelTex = new THREE.CanvasTexture(vrLabelCanvas);
+const vrLabelSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: vrLabelTex, transparent: true }));
+vrLabelSprite.scale.set(16, 8, 1);
+vrGuideGroup.add(vrLabelSprite);
+
+let lastVrDegText = '';
+function updateVrGuides(geo) {
+  const inXr = renderer.xr.isPresenting;
+  vrGuideGroup.visible = inXr;
+  overlay.style.display = inXr ? 'none' : 'block';
+  if (!inXr || !geo) return;
+
+  // Do NOT reset xrWorldGroup.position here! Doing so overwrites thumbstick locomotion & Walk Line.
+
+  // Aim Line: cue ball -> ghost ball center (exact potting line)
+  vrCueLine.visible = state.showAimLine;
+  if (state.showAimLine) {
+    vrCueLine.userData.setPoints(
+      new THREE.Vector3(state.cue.x, BALL_Y, state.cue.z),
+      new THREE.Vector3(geo.ghostX, BALL_Y, geo.ghostZ)
+    );
+  }
+  // Obj -> Pkt line: object ball -> pocket jaw target (exact potting line)
+  vrObjLine.visible = state.showObjPocketLine;
+  if (state.showObjPocketLine) {
+    vrObjLine.userData.setPoints(
+      new THREE.Vector3(state.target.x, BALL_Y, state.target.z),
+      new THREE.Vector3(geo.pocketTarget.x, BALL_Y, geo.pocketTarget.z)
+    );
   }
 
-  // Determine desired cut angle: Custom ° input takes priority, then activeAnglePreset, then current cutDeg
-  const customRaw = drillCustomDegInput ? drillCustomDegInput.value.trim() : '';
-  let desiredDeg = null;
-  if (customRaw !== '' && !Number.isNaN(parseInt(customRaw, 10))) {
-    desiredDeg = Math.max(0, Math.min(78, parseInt(customRaw, 10)));
-  } else if (typeof activeAnglePreset === 'number' && !Number.isNaN(activeAnglePreset)) {
-    desiredDeg = Math.max(0, Math.min(78, activeAnglePreset));
-  } else {
-    desiredDeg = Math.round(computePottingGeometry().cutDeg);
+  // 15° / 30° / 45° / 90° reference lines from ghost ball center in VR
+  // Match desktop drawOverlay() exact side & angle convention:
+  // bx, bz = backward potting line; px, pz = (-uBPz, uBPx); perpDot < 0 => s = -1, else +1
+  const bx = -geo.uBPx, bz = -geo.uBPz;
+  const px = -geo.uBPz, pz = geo.uBPx;
+  const perpDot = (state.cue.x - geo.ghostX) * px + (state.cue.z - geo.ghostZ) * pz;
+  const s = Math.abs(perpDot) > 0.05 ? (perpDot < 0 ? -1 : 1) : (activeCueSide || -1);
+  const eff = BALL_R * 2 * 6.5;
+  const gPos = new THREE.Vector3(geo.ghostX, BALL_Y, geo.ghostZ);
+
+  const refPointAtDeg = (deg) => {
+    const rad = (deg * Math.PI) / 180;
+    const cR = Math.cos(rad), sR = Math.sin(rad);
+    const dx = bx * cR + s * px * sR;
+    const dz = bz * cR + s * pz * sR;
+    return new THREE.Vector3(geo.ghostX + dx * eff, BALL_Y, geo.ghostZ + dz * eff);
+  };
+
+  vrRef90Line.visible = state.showRef90 && !blindState.active;
+  vrRef45Line.visible = state.showRef90 && !blindState.active;
+  if (vrRef90Line.visible) {
+    vrRef90Line.userData.setPoints(gPos, refPointAtDeg(90));
+    vrRef45Line.userData.setPoints(gPos, refPointAtDeg(45));
   }
 
-  // Pick ball color: chosen specific color or random
-  const colorChoice = drillColorSel ? drillColorSel.value : 'any';
-  const bt = colorChoice === 'any'
-    ? BALL_TYPES[Math.floor(Math.random() * BALL_TYPES.length)]
-    : (BALL_TYPES.find(b => b.id === colorChoice) || BALL_TYPES[0]);
-
-  state.targetType = bt;
-  targetMesh.material.color.setHex(bt.color);
-  targetMesh.material.needsUpdate = true;
-
-  // Safe table interior bounds for placing object & cue balls away from cushions
-  const pad = cushW + BALL_R + 3.2;
-  const minX = -HALF_W + pad, maxX = HALF_W - pad;
-  const minZ = -HALF_L + pad, maxZ = HALF_L - pad;
-
-  let placed = false;
-  for (let attempt = 0; attempt < 220; attempt++) {
-    const p = POCKETS[Math.floor(Math.random() * POCKETS.length)];
-    const tx = minX + Math.random() * (maxX - minX);
-    const tz = minZ + Math.random() * (maxZ - minZ);
-
-    // Avoid placing target ball right on top of the pocket mouth
-    if (Math.hypot(p.x - tx, p.z - tz) < 12) continue;
-
-    state.target.x = tx;
-    state.target.z = tz;
-    state.pocket = p;
-    state.aimOffsetX = 0;
-    state.aimOffsetZ = 0;
-    state.manualAim = false;
-
-    const pt = getPocketJawTarget(p, state.target);
-    const bpx = pt.x - tx, bpz = pt.z - tz;
-    const distBP = Math.hypot(bpx, bpz);
-    if (distBP < 12) continue;
-    const uBPx = bpx / distBP, uBPz = bpz / distBP;
-
-    const ghostX = tx - uBPx * (BALL_R * 2);
-    const ghostZ = tz - uBPz * (BALL_R * 2);
-
-    const side = Math.random() < 0.5 ? -1 : 1;
-    const rad = (desiredDeg * Math.PI) / 180;
-    const baseAng = Math.atan2(-uBPz, -uBPx);
-    const sign = side === 1 ? -1 : 1;
-    const a = baseAng + sign * rad;
-    const cueDist = 14 + Math.random() * 44; // short to long shots across the table
-
-    const cx = ghostX + Math.cos(a) * cueDist;
-    const cz = ghostZ + Math.sin(a) * cueDist;
-
-    // Validate cue ball stays comfortably inside playing area and clear of object ball
-    if (cx < minX || cx > maxX || cz < minZ || cz > maxZ) continue;
-    if (Math.hypot(cx - tx, cz - tz) < BALL_R * 2.5) continue;
-
-    // Check actual achieved cut angle matches desiredDeg within 1.5°
-    state.cue.x = cx;
-    state.cue.z = cz;
-    const checkGeo = computePottingGeometry();
-    if (Math.abs(checkGeo.cutDeg - desiredDeg) > 1.5) continue;
-
-    activeCueSide = side;
-    freeCueMove = false;
-    activeAnglePreset = desiredDeg;
-    placed = true;
-    break;
+  vrRef15Line.visible = state.showRef1530 && !blindState.active;
+  vrRef30Line.visible = state.showRef1530 && !blindState.active;
+  if (vrRef15Line.visible) {
+    vrRef15Line.userData.setPoints(gPos, refPointAtDeg(15));
+    vrRef30Line.userData.setPoints(gPos, refPointAtDeg(30));
+  }
+  const showVrGhost = !blindState.active && (
+    state.showGhostSight === 'on' ||
+    (state.showGhostSight === 'auto30' && geo.cutDeg > 30)
+  );
+  vrGhostRing.visible = showVrGhost;
+  if (showVrGhost) {
+    vrGhostRing.position.set(geo.ghostX, 0.08, geo.ghostZ);
   }
 
-  // Fallback: place target on its home spot if random sampling was too tight
-  if (!placed) {
-    const sp = clampToTable(bt.spot.x, bt.spot.z);
-    state.target.x = sp.x; state.target.z = sp.z;
-    state.pocket = POCKETS[Math.floor(Math.random() * POCKETS.length)];
-    alignCueStraight(18.0);
-    setCueCutAngle(desiredDeg, 22 + Math.random() * 14);
+  const degStr = state.showCutDeg ? `${Math.round(geo.cutDeg)}°` : '?°';
+  if (degStr !== lastVrDegText) {
+    lastVrDegText = degStr;
+    vrLabelCtx.clearRect(0, 0, 256, 128);
+    vrLabelCtx.fillStyle = 'rgba(8, 16, 12, 0.85)';
+    vrLabelCtx.fillRect(8, 8, 240, 112);
+    vrLabelCtx.strokeStyle = '#fde68a';
+    vrLabelCtx.lineWidth = 4;
+    vrLabelCtx.strokeRect(8, 8, 240, 112);
+    vrLabelCtx.fillStyle = '#fde68a';
+    vrLabelCtx.font = 'bold 58px sans-serif';
+    vrLabelCtx.textAlign = 'center';
+    vrLabelCtx.textBaseline = 'middle';
+    vrLabelCtx.fillText(degStr, 128, 66);
+    vrLabelTex.needsUpdate = true;
   }
-
-  // Sync HUD buttons & lock clean standing view
-  state.showCutDeg = true;
-  state.walkToPottingLine = false;
-  syncWalkButtonUI();
-  syncEyeButtonUI();
-  buildColorButtons();
-  buildPocketButtons();
-  buildAngleButtons();
-  document.querySelectorAll('#side-row .side-btn').forEach(b => {
-    b.classList.toggle('active', Number(b.dataset.side) === activeCueSide);
-  });
-  lockStanding175();
-
-  const finalGeo = computePottingGeometry();
-  const actualDeg = Math.round(finalGeo.cutDeg);
-  if (cutDegInput) {
-    cutDegInput.placeholder = '0';
-    cutDegInput.value = String(actualDeg);
-  }
-  if (drillFeedbackEl) {
-    drillFeedbackEl.textContent = `${bt.name} → ${state.pocket.label} · ${actualDeg}° (${Math.round(finalGeo.distCG)}" away)`;
-  }
-}
-
-const btnDrillFixed = document.getElementById('btn-drill-fixed');
-
-function generateFixedAngleSpot() {
-  if (typeof blindState !== 'undefined' && blindState.active) {
-    blindState.active = false;
-    if (blindState.savedToggles) {
-      state.showCutDeg = blindState.savedToggles.showCutDeg;
-      state.showAimLine = blindState.savedToggles.showAimLine;
-      state.showObjPocketLine = blindState.savedToggles.showObjPocketLine;
-      state.showRef90 = blindState.savedToggles.showRef90;
-      state.showRef1530 = blindState.savedToggles.showRef1530;
-      state.showGhostSight = blindState.savedToggles.showGhostSight;
-      syncToggleButtonsUI();
-      syncGhostButtonUI();
-    }
-    document.querySelectorAll('#angle-grid .angle-btn').forEach(b => {
-      b.disabled = false; b.style.opacity = ''; b.style.pointerEvents = '';
-    });
-    btnBlindStart.textContent = 'Test: OFF';
-    btnBlindStart.classList.remove('active');
-  }
-
-  const customRaw = drillCustomDegInput ? drillCustomDegInput.value.trim() : '';
-  let desiredDeg = null;
-  if (customRaw !== '' && !Number.isNaN(parseInt(customRaw, 10))) {
-    desiredDeg = Math.max(0, Math.min(78, parseInt(customRaw, 10)));
-  } else if (typeof activeAnglePreset === 'number' && !Number.isNaN(activeAnglePreset)) {
-    desiredDeg = Math.max(0, Math.min(78, activeAnglePreset));
-  } else {
-    desiredDeg = Math.round(computePottingGeometry().cutDeg);
-  }
-
-  const colorChoice = drillColorSel ? drillColorSel.value : 'any';
-  const bt = colorChoice === 'any'
-    ? BALL_TYPES[Math.floor(Math.random() * BALL_TYPES.length)]
-    : (BALL_TYPES.find(b => b.id === colorChoice) || BALL_TYPES[0]);
-
-  state.targetType = bt;
-  targetMesh.material.color.setHex(bt.color);
-  targetMesh.material.needsUpdate = true;
-
-  const sp = clampToTable(bt.spot.x, bt.spot.z);
-  state.target.x = sp.x;
-  state.target.z = sp.z;
-
-  const pad = cushW + BALL_R + 3.2;
-  const minX = -HALF_W + pad, maxX = HALF_W - pad;
-  const minZ = -HALF_L + pad, maxZ = HALF_L - pad;
-
-  let placed = false;
-  for (let attempt = 0; attempt < 160; attempt++) {
-    const p = POCKETS[Math.floor(Math.random() * POCKETS.length)];
-    state.pocket = p;
-    state.aimOffsetX = 0;
-    state.aimOffsetZ = 0;
-    state.manualAim = false;
-
-    const pt = getPocketJawTarget(p, state.target);
-    const bpx = pt.x - sp.x, bpz = pt.z - sp.z;
-    const distBP = Math.hypot(bpx, bpz);
-    if (distBP < 12) continue;
-    const uBPx = bpx / distBP, uBPz = bpz / distBP;
-
-    const ghostX = sp.x - uBPx * (BALL_R * 2);
-    const ghostZ = sp.z - uBPz * (BALL_R * 2);
-
-    const side = Math.random() < 0.5 ? -1 : 1;
-    const rad = (desiredDeg * Math.PI) / 180;
-    const baseAng = Math.atan2(-uBPz, -uBPx);
-    const sign = side === 1 ? -1 : 1;
-    const a = baseAng + sign * rad;
-    const cueDist = 14 + Math.random() * 44;
-
-    const cx = ghostX + Math.cos(a) * cueDist;
-    const cz = ghostZ + Math.sin(a) * cueDist;
-
-    if (cx < minX || cx > maxX || cz < minZ || cz > maxZ) continue;
-    if (Math.hypot(cx - sp.x, cz - sp.z) < BALL_R * 2.5) continue;
-
-    state.cue.x = cx;
-    state.cue.z = cz;
-    const checkGeo = computePottingGeometry();
-    if (Math.abs(checkGeo.cutDeg - desiredDeg) > 1.5) continue;
-
-    activeCueSide = side;
-    freeCueMove = false;
-    activeAnglePreset = desiredDeg;
-    placed = true;
-    break;
-  }
-
-  if (!placed) {
-    state.pocket = POCKETS[Math.floor(Math.random() * POCKETS.length)];
-    alignCueStraight(18.0);
-    setCueCutAngle(desiredDeg, 22 + Math.random() * 14);
-  }
-
-  state.showCutDeg = true;
-  state.walkToPottingLine = false;
-  syncWalkButtonUI();
-  syncEyeButtonUI();
-  buildColorButtons();
-  buildPocketButtons();
-  buildAngleButtons();
-  document.querySelectorAll('#side-row .side-btn').forEach(b => {
-    b.classList.toggle('active', Number(b.dataset.side) === activeCueSide);
-  });
-  lockStanding175();
-
-  const finalGeo = computePottingGeometry();
-  const actualDeg = Math.round(finalGeo.cutDeg);
-  if (cutDegInput) {
-    cutDegInput.placeholder = '0';
-    cutDegInput.value = String(actualDeg);
-  }
-  if (drillFeedbackEl) {
-    drillFeedbackEl.textContent = `${bt.name} (spot) → ${state.pocket.label} · ${actualDeg}° (${Math.round(finalGeo.distCG)}" away)`;
-  }
-}
-
-if (btnDrillFixed) {
-  btnDrillFixed.addEventListener('click', generateFixedAngleSpot);
-}
-if (btnDrillShow) {
-  btnDrillShow.addEventListener('click', generateRandomAngleSpot);
+  vrLabelSprite.visible = !blindState.active && state.showCutDeg;
+  if (!vrMenuState.labelOffset) vrMenuState.labelOffset = { x: 0, y: 12, z: 0 };
+  vrLabelSprite.position.set(
+    state.target.x + vrMenuState.labelOffset.x,
+    BALL_Y + vrMenuState.labelOffset.y,
+    state.target.z + vrMenuState.labelOffset.z
+  );
 }
 
 
-// --- WebXR VR Support (Meta Quest 3 Browser) ---
-const btnEnterVr = document.getElementById('btn-enter-vr');
-const vrStatusBanner = document.getElementById('vr-status-banner');
-let currentXrSession = null;
+// === v69 Quest 3 WebXR Controllers, Moveable Menu, Reticle & Full VR Controls ===
+const vrRigGroup = new THREE.Group();
+vrRigGroup.name = 'vrRigGroup';
+scene.add(vrRigGroup);
 
-// Scale table to meters in VR (1 inch = 0.0254 m) and anchor at realistic floor height (~0.86m cloth height)
-const INCH_TO_M = 0.0254;
-const VR_SCALE = 0.22; // Comfortable 12ft table viewing scale (~0.8m across) in front of headset so user isn't inside the table
-const VR_CLOTH_Y = 0.86;
-const VR_TABLE_Z = -1.65;
-const vrWorldRoot = new THREE.Group();
-vrWorldRoot.visible = false;
-scene.add(vrWorldRoot);
-const vrStage = new THREE.Group();
-vrStage.visible = false;
-scene.add(vrStage);
+var vrMenuState = {
+  minimized: true,
+  dragTarget: null, // 'cue' | 'target' | null
+  draggingMenuController: null,
+  menuDragOffset: new THREE.Vector3(),
+  menuDragDist: 1.05,
+  menuWorldPos: null,
+  menuPinned: false,
+  activeController: null,
+  lastSnapTime: 0,
+  buttons: [],
+  hoveredBtn: null,
+  lastBlindGuess: 30
+};
 
-// 3D world-space guide lines for VR (since 2D canvas overlay isn't visible inside HMD)
-const vrLineMatAim = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 });
-const vrLineMatObj = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 });
-const vrLineMatPkt = new THREE.LineBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.85 });
-const vrLineMatRef90 = new THREE.LineBasicMaterial({ color: 0xf472b6, transparent: true, opacity: 0.65 });
-const vrLineMatRef1530 = new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.65 });
+const vrControllers = [];
+const vrControllerRays = [];
+const vrRaycaster = new THREE.Raycaster();
+const vrTempMatrix = new THREE.Matrix4();
+const vrClothPlane = new THREE.Plane();
 
-function makeLine(mat) {
-  const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+// Clear 3D hit-point reticle on the VR menu (shows exact point before ray passes through)
+const vrMenuReticle = new THREE.Mesh(
+  new THREE.SphereGeometry(0.015, 14, 12),
+  new THREE.MeshBasicMaterial({ color: 0xfde68a, depthTest: false })
+);
+vrMenuReticle.renderOrder = 40;
+vrMenuReticle.visible = false;
+scene.add(vrMenuReticle);
+
+function createControllerRay() {
+  const geo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(0, 0, 0),
+    new THREE.Vector3(0, 0, -2.6)
+  ]);
+  const mat = new THREE.LineBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.92 });
   const line = new THREE.Line(geo, mat);
-  line.frustumCulled = false;
+  const tip = new THREE.Mesh(
+    new THREE.SphereGeometry(0.018, 10, 8),
+    new THREE.MeshBasicMaterial({ color: 0x34d399, depthTest: false })
+  );
+  tip.renderOrder = 39;
+  tip.visible = false;
+  scene.add(tip);
+  line.userData.tip = tip;
   return line;
 }
-const vrLines = {
-  aim: makeLine(vrLineMatAim),
-  obj: makeLine(vrLineMatObj),
-  pkt: makeLine(vrLineMatPkt),
-  ref45: makeLine(vrLineMatRef90),
-  ref90: makeLine(vrLineMatRef90),
-  ref15: makeLine(vrLineMatRef1530),
-  ref30: makeLine(vrLineMatRef1530)
-};
-for (const ln of Object.values(vrLines)) vrWorldRoot.add(ln);
 
-// Ghost ring in VR
-const vrGhostRingGeo = new THREE.RingGeometry(BALL_R * 0.92, BALL_R * 1.04, 40);
-vrGhostRingGeo.rotateX(-Math.PI / 2);
-const vrGhostRingMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.72 });
-const vrGhostRing = new THREE.Mesh(vrGhostRingGeo, vrGhostRingMat);
-vrWorldRoot.add(vrGhostRing);
+for (let i = 0; i < 2; i++) {
+  const ctrl = renderer.xr.getController(i);
+  const ray = createControllerRay();
+  ctrl.add(ray);
+  scene.add(ctrl);
 
-// Floating 3D angle readout sprite inside VR
-const vrHudCanvas = document.createElement('canvas');
-vrHudCanvas.width = 512; vrHudCanvas.height = 192;
-const vrHudCtx = vrHudCanvas.getContext('2d');
-const vrHudTex = new THREE.CanvasTexture(vrHudCanvas);
-vrHudTex.colorSpace = THREE.SRGBColorSpace;
-const vrHudSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: vrHudTex, transparent: true, depthTest: false }));
-vrHudSprite.scale.set(0.32, 0.12, 1);
-vrWorldRoot.add(vrHudSprite);
-
-function setLinePts(line, x1, y1, z1, x2, y2, z2) {
-  const pos = line.geometry.attributes.position;
-  pos.setXYZ(0, x1, y1, z1);
-  pos.setXYZ(1, x2, y2, z2);
-  pos.needsUpdate = true;
-}
-
-function updateVrGuides(geo) {
-  if (!renderer.xr.isPresenting) {
-    vrWorldRoot.visible = false;
-    return;
-  }
-  vrWorldRoot.visible = true;
-  const toM = (wx, wy, wz) => [wx * INCH_TO_M * VR_SCALE, wy * INCH_TO_M * VR_SCALE, wz * INCH_TO_M * VR_SCALE];
-  const [cx, cy, cz] = toM(state.cue.x, BALL_Y, state.cue.z);
-  const [tx, ty, tz] = toM(state.target.x, BALL_Y, state.target.z);
-  const [gx, gy, gz] = toM(geo.ghostX, BALL_Y, geo.ghostZ);
-  const [px, py, pz] = toM(geo.pocketTarget.x, BALL_Y, geo.pocketTarget.z);
-
-  vrLines.aim.visible = !!state.showAimLine;
-  if (state.showAimLine) setLinePts(vrLines.aim, cx, cy, cz, gx, gy, gz);
-
-  vrLines.pkt.visible = !!state.showAimLine;
-  if (state.showAimLine) setLinePts(vrLines.pkt, tx, ty, tz, px, py, pz);
-
-  vrLines.obj.visible = !!state.showObjPocketLine;
-  if (state.showObjPocketLine) {
-    const extLen = BALL_R * 2 * 7.5;
-    const ex = state.target.x - geo.uBPx * extLen;
-    const ez = state.target.z - geo.uBPz * extLen;
-    const [ox2, oy2, oz2] = toM(ex, BALL_Y, ez);
-    setLinePts(vrLines.obj, tx, ty, tz, ox2, oy2, oz2);
-  }
-
-  const showGhostNow = state.showGhostSight === 'on' || (state.showGhostSight === 'auto30' && geo.cutDeg > 30);
-  vrGhostRing.visible = !!showGhostNow;
-  if (showGhostNow) vrGhostRing.position.set(gx, 0.002, gz);
-
-  const bx = -geo.uBPx, bz = -geo.uBPz;
-  const pxDir = -geo.uBPz, pzDir = geo.uBPx;
-  const s = activeCueSide || -1;
-  const eff = BALL_R * 2 * 6.5;
-  const showRef = geo.cutDeg > 1.0;
-
-  vrLines.ref90.visible = showRef && !!state.showRef90;
-  vrLines.ref45.visible = showRef && !!state.showRef90;
-  if (showRef && state.showRef90) {
-    const [r9x, r9y, r9z] = toM(geo.ghostX + s * pxDir * eff, BALL_Y, geo.ghostZ + s * pzDir * eff);
-    setLinePts(vrLines.ref90, gx, gy, gz, r9x, r9y, r9z);
-    const r45 = Math.SQRT1_2;
-    const [r4x, r4y, r4z] = toM(geo.ghostX + (bx * r45 + s * pxDir * r45) * eff, BALL_Y, geo.ghostZ + (bz * r45 + s * pzDir * r45) * eff);
-    setLinePts(vrLines.ref45, gx, gy, gz, r4x, r4y, r4z);
-  }
-
-  vrLines.ref15.visible = showRef && !!state.showRef1530;
-  vrLines.ref30.visible = showRef && !!state.showRef1530;
-  if (showRef && state.showRef1530) {
-    for (const [deg, ln] of [[15, vrLines.ref15], [30, vrLines.ref30]]) {
-      const rad = (deg * Math.PI) / 180;
-      const dx = bx * Math.cos(rad) + s * pxDir * Math.sin(rad);
-      const dz = bz * Math.cos(rad) + s * pzDir * Math.sin(rad);
-      const [rx, ry, rz] = toM(geo.ghostX + dx * eff, BALL_Y, geo.ghostZ + dz * eff);
-      setLinePts(ln, gx, gy, gz, rx, ry, rz);
+  ctrl.addEventListener('selectstart', () => {
+    vrMenuState.activeController = ctrl;
+    handleVrSelectStart(ctrl);
+  });
+  ctrl.addEventListener('selectend', () => {
+    if (vrMenuState.draggingMenuController === ctrl) {
+      vrMenuState.draggingMenuController = null;
+      vrMenuState.menuPinned = true;
     }
-  }
-
-  // Update floating angle badge above object ball
-  vrHudCtx.clearRect(0, 0, 512, 192);
-  vrHudCtx.fillStyle = 'rgba(8, 16, 12, 0.84)';
-  vrHudCtx.beginPath();
-  vrHudCtx.roundRect(16, 16, 480, 160, 24);
-  vrHudCtx.fill();
-  vrHudCtx.strokeStyle = 'rgba(132, 204, 158, 0.55)';
-  vrHudCtx.lineWidth = 4;
-  vrHudCtx.stroke();
-  vrHudCtx.fillStyle = '#fde68a';
-  vrHudCtx.font = '800 76px sans-serif';
-  vrHudCtx.textAlign = 'center';
-  vrHudCtx.textBaseline = 'middle';
-  const degTxt = state.showCutDeg ? `${Math.round(geo.cutDeg)}°` : '?°';
-  vrHudCtx.fillText(`${state.targetType.name} · ${degTxt}`, 256, 82);
-  vrHudCtx.fillStyle = '#cbd5e1';
-  vrHudCtx.font = '600 32px sans-serif';
-  vrHudCtx.fillText(`${state.pocket.label}  |  v64_drill_16_10_vr  |  Trigger: Drag`, 256, 140);
-  vrHudTex.needsUpdate = true;
-  vrHudSprite.position.set(tx, 0.22, tz);
+    if (vrMenuState.activeController === ctrl) {
+      vrMenuState.dragTarget = null;
+      vrMenuState.activeController = null;
+    }
+  });
+  vrControllers.push(ctrl);
+  vrControllerRays.push(ray);
 }
 
-// Floating 3D VR Menu Panel (so laser rays terminate on the menu & never pass through)
+// Floating 3D VR Menu Panel (expanded + minimized pill)
+const vrMenuGroup = new THREE.Group();
+vrMenuGroup.name = 'vrMenuGroup';
+vrMenuGroup.visible = false;
+scene.add(vrMenuGroup);
+
+const MENU_W = 0.96;
+const MENU_H = 0.72;
+
 const vrMenuCanvas = document.createElement('canvas');
-vrMenuCanvas.width = 512; vrMenuCanvas.height = 384;
+vrMenuCanvas.width = 1024;
+vrMenuCanvas.height = 768;
 const vrMenuCtx = vrMenuCanvas.getContext('2d');
 const vrMenuTex = new THREE.CanvasTexture(vrMenuCanvas);
 vrMenuTex.colorSpace = THREE.SRGBColorSpace;
-const vrMenuMesh = new THREE.Mesh(
-  new THREE.PlaneGeometry(0.30, 0.225),
+
+const vrMenuPlane = new THREE.Mesh(
+  new THREE.PlaneGeometry(MENU_W, MENU_H),
   new THREE.MeshBasicMaterial({ map: vrMenuTex, transparent: true, side: THREE.DoubleSide, depthTest: false })
 );
-vrMenuMesh.renderOrder = 20;
-vrMenuMesh.position.set(0.52, VR_CLOTH_Y + 0.30, -1.15);
-vrMenuMesh.lookAt(0, VR_CLOTH_Y + 0.38, -0.15);
-vrMenuMesh.visible = false;
-scene.add(vrMenuMesh);
-const vrReticleGeo = new THREE.SphereGeometry(0.012, 16, 12);
-const vrReticleMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-const vrReticleMesh = new THREE.Mesh(vrReticleGeo, vrReticleMat);
-vrReticleMesh.visible = false;
-scene.add(vrReticleMesh);
+vrMenuPlane.renderOrder = 30;
+vrMenuGroup.add(vrMenuPlane);
 
+const vrMiniCanvas = document.createElement('canvas');
+vrMiniCanvas.width = 440;
+vrMiniCanvas.height = 110;
+const vrMiniCtx = vrMiniCanvas.getContext('2d');
+const vrMiniTex = new THREE.CanvasTexture(vrMiniCanvas);
+vrMiniTex.colorSpace = THREE.SRGBColorSpace;
 
-const vrMenuButtons = [
-  { id: 'drill', label: 'Random Drill', x: 28, y: 120, w: 220, h: 64 },
-  { id: 'fixed', label: 'Fixed Spot',   x: 264, y: 120, w: 220, h: 64 },
-  { id: 'aim',   label: 'Toggle Aim',   x: 28, y: 204, w: 220, h: 64 },
-  { id: 'deg',   label: 'Toggle °',     x: 264, y: 204, w: 220, h: 64 },
-  { id: 'exit',  label: 'Exit VR',      x: 28, y: 288, w: 456, h: 64 }
-];
+const vrMiniPlane = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.34, 0.085),
+  new THREE.MeshBasicMaterial({ map: vrMiniTex, transparent: true, side: THREE.DoubleSide, depthTest: false })
+);
+vrMiniPlane.renderOrder = 30;
+vrMiniPlane.visible = false;
+vrMenuGroup.add(vrMiniPlane);
 
-function redrawVrMenu(geo) {
-  vrMenuCtx.clearRect(0, 0, 512, 384);
-  vrMenuCtx.fillStyle = 'rgba(8, 16, 12, 0.92)';
-  vrMenuCtx.beginPath();
-  vrMenuCtx.roundRect(8, 8, 496, 368, 22);
-  vrMenuCtx.fill();
-  vrMenuCtx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+function rebuildVrMenuLayout() {
+  vrMenuState.buttons = [];
+  if (vrMenuState.minimized) {
+    vrMenuState.buttons.push({
+      id: 'move_mini',
+      label: 'Move',
+      cx: -0.145, cy: 0, w: 0.12, h: 0.082,
+      isDragHandle: true,
+      action: null
+    });
+    vrMenuState.buttons.push({
+      id: 'expand',
+      label: '+ Menu',
+      cx: 0.065, cy: 0, w: 0.25, h: 0.082,
+      action: () => { vrMenuState.minimized = false; drawVrMenuCanvas(); }
+    });
+    return;
+  }
+
+  const addBtn = (id, label, cx, cy, w, h, action, isActiveFn, isDragHandle = false) => {
+    vrMenuState.buttons.push({ id, label, cx, cy, w, h, action, isActiveFn, isDragHandle });
+  };
+
+  // Top bar: Drag handle + Minimize (positioned ABOVE the angle readout so it never blocks it)
+  addBtn('move_panel', ':: Drag Menu', -0.22, 0.335, 0.36, 0.056, null, () => false, true);
+  addBtn('minimize', '— Min', 0.36, 0.335, 0.18, 0.056, () => {
+    vrMenuState.minimized = true;
+    drawVrMenuCanvas();
+  }, () => false);
+
+  // Balls (6)
+  const ballList = [
+    ['yellow', 'Yel'], ['green', 'Grn'], ['brown', 'Brn'],
+    ['blue', 'Blu'], ['pink', 'Pnk'], ['black', 'Blk']
+  ];
+  ballList.forEach(([id, lbl], idx) => {
+    const col = idx % 3;
+    const row = Math.floor(idx / 3);
+    const cx = -0.35 + col * 0.115;
+    const cy = 0.205 - row * 0.066;
+    addBtn('ball_' + id, lbl, cx, cy, 0.106, 0.056, () => {
+      const bt = BALL_TYPES.find(b => b.id === id) || blackBall;
+      state.targetType = bt;
+      targetMesh.material.color.setHex(bt.color);
+      const sp = clampToTable(bt.spot.x, bt.spot.z);
+      state.target.x = sp.x; state.target.z = sp.z;
+      alignCueStraight(14.0);
+      buildColorButtons();
+    }, () => state.targetType && state.targetType.id === id);
+  });
+
+  // Pockets (6)
+  POCKETS.forEach((p, idx) => {
+    const col = idx % 3;
+    const row = Math.floor(idx / 3);
+    const cx = 0.09 + col * 0.115;
+    const cy = 0.205 - row * 0.066;
+    addBtn('pkt_' + p.id, p.label, cx, cy, 0.106, 0.056, () => {
+      state.pocket = p;
+      alignCueStraight(14.0);
+      buildPocketButtons();
+    }, () => state.pocket && state.pocket.id === p.id);
+  });
+
+  // Angle presets (8)
+  const angles = [0, 15, 22, 30, 35, 45, 55, 68];
+  angles.forEach((deg, idx) => {
+    const col = idx % 4;
+    const row = Math.floor(idx / 4);
+    const cx = -0.31 + col * 0.115;
+    const cy = 0.035 - row * 0.066;
+    addBtn('ang_' + deg, deg + '°', cx, cy, 0.106, 0.056, () => {
+      setCueCutAngle(deg);
+      buildAngleButtons();
+    }, () => !blindState.active && activeAnglePreset === deg);
+  });
+
+  // Guides toggles
+  addBtn('tog_aim', 'Aim Line', -0.33, -0.125, 0.22, 0.06, () => {
+    state.showAimLine = !state.showAimLine;
+    syncToggleButtonsUI();
+  }, () => state.showAimLine);
+  addBtn('tog_obj', 'Obj→Pkt', -0.09, -0.125, 0.22, 0.06, () => {
+    state.showObjPocketLine = !state.showObjPocketLine;
+    syncToggleButtonsUI();
+  }, () => state.showObjPocketLine);
+  addBtn('tog_ref90', '90°/45°', 0.15, -0.125, 0.22, 0.06, () => {
+    state.showRef90 = !state.showRef90;
+    syncToggleButtonsUI();
+  }, () => state.showRef90);
+  addBtn('tog_ref15', '15°/30°', 0.37, -0.125, 0.18, 0.06, () => {
+    state.showRef1530 = !state.showRef1530;
+    syncToggleButtonsUI();
+  }, () => state.showRef1530);
+
+  // Ghost, Jaw Bias, Align Cue, Walk
+  addBtn('tog_ghost', 'Ghost:' + (state.showGhostSight === 'auto30' ? 'AUTO' : state.showGhostSight.toUpperCase()), -0.31, -0.205, 0.26, 0.06, () => {
+    const order = ['auto30', 'on', 'off'];
+    state.showGhostSight = order[(order.indexOf(state.showGhostSight) + 1) % order.length];
+    syncGhostButtonUI();
+  }, () => state.showGhostSight !== 'off');
+  addBtn('tog_jaw', 'Jaw 0.7°', -0.03, -0.205, 0.24, 0.06, () => {
+    state.jawBiasEnabled = !state.jawBiasEnabled;
+  }, () => state.jawBiasEnabled);
+  addBtn('reset_cue', 'Align Cue', 0.20, -0.205, 0.18, 0.06, () => {
+    alignCueStraight(14.0);
+  }, () => false);
+  addBtn('tog_walk', 'Walk Line', 0.38, -0.205, 0.16, 0.06, () => {
+    state.walkToPottingLine = !state.walkToPottingLine;
+    syncWalkButtonUI();
+    if (renderer.xr.isPresenting) {
+      applyVrWalkLinePosition();
+    }
+  }, () => state.walkToPottingLine);
+
+  // Blind Sight-Test controls (with VR degree guess stepper: -5°, -1°, +1°, +5°)
+  const syncGuessToInput = () => {
+    vrMenuState.lastBlindGuess = Math.max(0, Math.min(89, Math.round(vrMenuState.lastBlindGuess || 0)));
+    if (cutDegInput) cutDegInput.value = String(vrMenuState.lastBlindGuess);
+  };
+  addBtn('blind_start', blindState.active ? 'Next Blind' : 'Blind Test', -0.34, -0.295, 0.22, 0.066, () => {
+    startBlindRound();
+    if (vrMenuState.lastBlindGuess == null) vrMenuState.lastBlindGuess = 30;
+    syncGuessToInput();
+  }, () => blindState.active);
+  addBtn('guess_m5', '-5°', -0.17, -0.295, 0.09, 0.066, () => {
+    vrMenuState.lastBlindGuess = (vrMenuState.lastBlindGuess || 0) - 5;
+    syncGuessToInput();
+  }, () => false);
+  addBtn('guess_m1', '-1°', -0.07, -0.295, 0.09, 0.066, () => {
+    vrMenuState.lastBlindGuess = (vrMenuState.lastBlindGuess || 0) - 1;
+    syncGuessToInput();
+  }, () => false);
+  addBtn('guess_p1', '+1°', 0.03, -0.295, 0.09, 0.066, () => {
+    vrMenuState.lastBlindGuess = (vrMenuState.lastBlindGuess || 0) + 1;
+    syncGuessToInput();
+  }, () => false);
+  addBtn('guess_p5', '+5°', 0.13, -0.295, 0.09, 0.066, () => {
+    vrMenuState.lastBlindGuess = (vrMenuState.lastBlindGuess || 0) + 5;
+    syncGuessToInput();
+  }, () => false);
+  addBtn('blind_reveal', 'Reveal', 0.26, -0.295, 0.15, 0.066, () => {
+    btnBlindReveal.click();
+  }, () => false);
+  addBtn('tog_deg', state.showCutDeg ? 'Deg:ON' : 'Deg:OFF', 0.405, -0.295, 0.13, 0.066, () => {
+    state.showCutDeg = !state.showCutDeg;
+    syncEyeButtonUI();
+  }, () => state.showCutDeg);
+}
+
+function drawVrMenuCanvas() {
+  rebuildVrMenuLayout();
+  vrMenuPlane.visible = !vrMenuState.minimized;
+  vrMiniPlane.visible = vrMenuState.minimized;
+
+  const geo = computePottingGeometry();
+  const degText = blindState.active
+    ? `Guess: ${vrMenuState.lastBlindGuess != null ? vrMenuState.lastBlindGuess : '?'}°`
+    : (state.showCutDeg ? `${Math.round(geo.cutDeg)}°` : '?°');
+
+  if (vrMenuState.minimized) {
+    vrMiniCtx.clearRect(0, 0, 440, 110);
+    vrMiniCtx.fillStyle = 'rgba(8, 16, 12, 0.94)';
+    vrMiniCtx.fillRect(4, 4, 432, 102);
+    vrMiniCtx.strokeStyle = '#fde68a';
+    vrMiniCtx.lineWidth = 4;
+    vrMiniCtx.strokeRect(4, 4, 432, 102);
+
+    for (const b of vrMenuState.buttons) {
+      const px = ((b.cx + 0.22) / 0.44) * 440;
+      const pw = (b.w / 0.44) * 440;
+      const hovered = vrMenuState.hoveredBtn === b.id;
+      vrMiniCtx.fillStyle = b.isDragHandle
+        ? (hovered ? 'rgba(253, 230, 138, 0.35)' : 'rgba(34, 68, 50, 0.92)')
+        : (hovered ? 'rgba(56, 189, 248, 0.35)' : 'rgba(20, 38, 29, 0.92)');
+      vrMiniCtx.fillRect(px - pw * 0.5 + 4, 14, pw - 8, 82);
+      vrMiniCtx.strokeStyle = hovered ? '#fde68a' : 'rgba(132, 204, 158, 0.5)';
+      vrMiniCtx.lineWidth = 3;
+      vrMiniCtx.strokeRect(px - pw * 0.5 + 4, 14, pw - 8, 82);
+      vrMiniCtx.fillStyle = '#fde68a';
+      vrMiniCtx.font = 'bold 30px sans-serif';
+      vrMiniCtx.textAlign = 'center';
+      vrMiniCtx.textBaseline = 'middle';
+      vrMiniCtx.fillText(b.label, px, 56);
+    }
+    vrMiniTex.needsUpdate = true;
+    return;
+  }
+
+  const w = vrMenuCanvas.width, h = vrMenuCanvas.height;
+  vrMenuCtx.clearRect(0, 0, w, h);
+  vrMenuCtx.fillStyle = 'rgba(8, 16, 12, 0.95)';
+  vrMenuCtx.fillRect(6, 6, w - 12, h - 12);
+  vrMenuCtx.strokeStyle = 'rgba(132, 204, 158, 0.55)';
   vrMenuCtx.lineWidth = 4;
-  vrMenuCtx.stroke();
+  vrMenuCtx.strokeRect(6, 6, w - 12, h - 12);
 
+  // Live angle readout badge (positioned cleanly below the drag bar)
   vrMenuCtx.fillStyle = '#fde68a';
-  vrMenuCtx.font = '800 34px sans-serif';
+  vrMenuCtx.font = 'bold 34px sans-serif';
   vrMenuCtx.textAlign = 'left';
-  vrMenuCtx.fillText(`VR · v64_drill_16_10_vr · ${state.targetType.name} ${state.showCutDeg ? Math.round(geo.cutDeg) + '°' : '?°'}`, 28, 62);
-  vrMenuCtx.fillStyle = '#9dc2ab';
-  vrMenuCtx.font = '600 22px sans-serif';
-  vrMenuCtx.fillText(`Pocket: ${state.pocket.label}  ·  Trigger: Select / Drag`, 28, 96);
+  vrMenuCtx.fillText(`Cut: ${degText}`, 26, 102);
 
-  for (const b of vrMenuButtons) {
-    const active = (b.id === 'aim' && state.showAimLine) || (b.id === 'deg' && state.showCutDeg);
-    vrMenuCtx.fillStyle = b.id === 'exit' ? 'rgba(245,158,11,0.28)' : (active ? 'rgba(16,185,129,0.32)' : 'rgba(20,38,29,0.92)');
-    vrMenuCtx.beginPath();
-    vrMenuCtx.roundRect(b.x, b.y, b.w, b.h, 12);
-    vrMenuCtx.fill();
-    vrMenuCtx.strokeStyle = b.id === 'exit' ? '#fbbf24' : (active ? '#34d399' : 'rgba(132,204,158,0.45)');
-    vrMenuCtx.lineWidth = 2.5;
-    vrMenuCtx.stroke();
-    vrMenuCtx.fillStyle = '#eef6f0';
-    vrMenuCtx.font = '700 26px sans-serif';
+  const statusTxt = blindState.active
+    ? `Blind ${blindState.hits}/${blindState.attempts}`
+    : (sightFeedbackEl && sightFeedbackEl.textContent ? sightFeedbackEl.textContent.slice(0, 28) : 'v78 Ready');
+  vrMenuCtx.fillStyle = '#86efac';
+  vrMenuCtx.font = 'bold 19px sans-serif';
+  vrMenuCtx.fillText(statusTxt, 26, 128);
+
+  for (const b of vrMenuState.buttons) {
+    const px = ((b.cx + MENU_W * 0.5) / MENU_W) * w;
+    const py = ((MENU_H * 0.5 - b.cy) / MENU_H) * h;
+    const pw = (b.w / MENU_W) * w;
+    const ph = (b.h / MENU_H) * h;
+    const active = b.isActiveFn ? b.isActiveFn() : false;
+    const hovered = vrMenuState.hoveredBtn === b.id;
+
+    vrMenuCtx.fillStyle = b.isDragHandle
+      ? (hovered ? 'rgba(253, 230, 138, 0.32)' : 'rgba(30, 56, 42, 0.95)')
+      : (active ? 'rgba(16, 185, 129, 0.36)' : (hovered ? 'rgba(56, 189, 248, 0.32)' : 'rgba(20, 38, 29, 0.92)'));
+    vrMenuCtx.fillRect(px - pw * 0.5, py - ph * 0.5, pw, ph);
+    vrMenuCtx.strokeStyle = b.isDragHandle ? '#fde68a' : (active ? '#34d399' : (hovered ? '#fde68a' : 'rgba(132, 204, 158, 0.45)'));
+    vrMenuCtx.lineWidth = hovered ? 4 : 2.5;
+    vrMenuCtx.strokeRect(px - pw * 0.5, py - ph * 0.5, pw, ph);
+
+    vrMenuCtx.fillStyle = b.isDragHandle ? '#fde68a' : '#eef6f0';
+    vrMenuCtx.font = 'bold 22px sans-serif';
     vrMenuCtx.textAlign = 'center';
     vrMenuCtx.textBaseline = 'middle';
-    vrMenuCtx.fillText(b.label, b.x + b.w * 0.5, b.y + b.h * 0.5);
+    vrMenuCtx.fillText(b.label, px, py + 1);
   }
   vrMenuTex.needsUpdate = true;
 }
 
-function handleVrMenuClick(uv) {
-  if (!uv) return;
-  const px = uv.x * 512;
-  const py = (1 - uv.y) * 384;
-  for (const b of vrMenuButtons) {
-    if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) {
-      if (b.id === 'drill') generateRandomAngleSpot();
-      else if (b.id === 'fixed') generateFixedAngleSpot();
-      else if (b.id === 'aim') { state.showAimLine = !state.showAimLine; syncToggleButtonsUI(); }
-      else if (b.id === 'deg') { state.showCutDeg = !state.showCutDeg; syncEyeButtonUI(); }
-      else if (b.id === 'exit' && currentXrSession) currentXrSession.end();
-      redrawVrMenu(computePottingGeometry());
-      break;
-    }
-  }
+function getControllerRay(ctrl) {
+  vrTempMatrix.identity().extractRotation(ctrl.matrixWorld);
+  const origin = new THREE.Vector3().setFromMatrixPosition(ctrl.matrixWorld);
+  const dir = new THREE.Vector3(0, 0, -1).applyMatrix4(vrTempMatrix).normalize();
+  return { origin, dir };
 }
 
-// VR Controller ray-dragging & drill trigger (blocks rays passing through VR menu)
-const vrControllers = [0, 1].map(idx => {
-  const ctrl = renderer.xr.getController(idx);
-  const rayGeo = new THREE.BufferGeometry().setFromPoints([
-    new THREE.Vector3(0, 0, 0),
-    new THREE.Vector3(0, 0, -1)
-  ]);
-  const rayLine = new THREE.Line(rayGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 }));
-  rayLine.scale.z = 2.5;
-  ctrl.add(rayLine);
-  scene.add(ctrl);
+function hitTestVrMenu(origin, dir) {
+  vrRaycaster.set(origin, dir);
+  const targetMeshMenu = vrMenuState.minimized ? vrMiniPlane : vrMenuPlane;
+  const hits = vrRaycaster.intersectObject(targetMeshMenu, false);
+  if (!hits.length) return null;
+  const hitPoint = hits[0].point.clone();
+  const localPt = targetMeshMenu.worldToLocal(hitPoint.clone());
+  for (const b of vrMenuState.buttons) {
+    if (Math.abs(localPt.x - b.cx) <= b.w * 0.56 && Math.abs(localPt.y - b.cy) <= b.h * 0.56) {
+      return { btn: b, point: hitPoint };
+    }
+  }
+  return { btn: null, point: hitPoint };
+}
 
-  ctrl.userData.rayLine = rayLine;
-  ctrl.userData.draggingBall = null;
-  ctrl.addEventListener('selectstart', () => {
-    const tempMatrix = new THREE.Matrix4();
-    tempMatrix.identity().extractRotation(ctrl.matrixWorld);
-    raycaster.ray.origin.setFromMatrixPosition(ctrl.matrixWorld);
-    raycaster.ray.direction.set(0, 0, -1).applyMatrix4(tempMatrix);
+function tableWorldToInches(worldPt) {
+  const localPt = xrWorldGroup.worldToLocal(worldPt.clone());
+  return { x: localPt.x, z: localPt.z };
+}
 
-    // Check VR menu first so clicks don't pass through to balls
-    if (vrMenuMesh.visible) {
-      const menuHits = raycaster.intersectObject(vrMenuMesh, false);
-      if (menuHits.length > 0) {
-        handleVrMenuClick(menuHits[0].uv);
+function applyVrWalkLinePosition() {
+  xrWorldGroup.scale.setScalar(INCH_TO_METER);
+  if (state.walkToPottingLine) {
+    const sl = computePottingLineSightline();
+    // Vector from potting-line stand point (px, pz) toward pocket (lx, lz)
+    const dirX = sl.lx - sl.px;
+    const dirZ = sl.lz - sl.pz;
+    // In Three.js, camera looks down -Z; yaw around Y rotates (0,0,-1) to (sin(yaw), 0, -cos(yaw))
+    const yawToLine = Math.atan2(dirX, -dirZ);
+    xrWorldGroup.rotation.set(0, yawToLine, 0);
+
+    const xrCam = renderer.xr.getCamera(camera);
+    const cPos = new THREE.Vector3();
+    xrCam.getWorldPosition(cPos);
+    const eyeY = cPos.y > 0.5 ? cPos.y : 1.75;
+
+    const standLocal = new THREE.Vector3(sl.px * INCH_TO_METER, 0, sl.pz * INCH_TO_METER);
+    standLocal.applyAxisAngle(new THREE.Vector3(0, 1, 0), -yawToLine);
+
+    // Place table so user's headset stands right behind (px, pz) on the potting line at 175cm height
+    xrWorldGroup.position.set(
+      cPos.x - standLocal.x,
+      eyeY - (sl.py * INCH_TO_METER),
+      cPos.z - standLocal.z
+    );
+
+    const fwd = new THREE.Vector3(dirX, 0, dirZ).normalize();
+    const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
+    vrMenuState.menuWorldPos = cPos.clone()
+      .addScaledVector(fwd, 1.25)
+      .addScaledVector(right, 0.42);
+    vrMenuState.menuWorldPos.y = Math.max(1.05, eyeY - 0.14);
+  } else {
+    xrWorldGroup.rotation.set(0, 0, 0);
+    xrWorldGroup.position.set(0, TABLE_FLOOR_Y, -1.35);
+    vrMenuState.menuWorldPos = null;
+  }
+  xrWorldGroup.updateMatrixWorld(true);
+}
+function handleVrSelectStart(ctrl) {
+  const { origin, dir } = getControllerRay(ctrl);
+  const res = hitTestVrMenu(origin, dir);
+  if (res && res.btn) {
+    if (res.btn.isDragHandle) {
+      vrMenuState.draggingMenuController = ctrl;
+      vrMenuState.menuDragDist = Math.max(0.65, Math.min(2.2, res.point.distanceTo(origin)));
+      return;
+    }
+    if (res.btn.action) {
+      res.btn.action();
+      drawVrMenuCanvas();
+      return;
+    }
+  }
+
+  xrWorldGroup.updateMatrixWorld(true);
+  cueMesh.updateMatrixWorld(true);
+  targetMesh.updateMatrixWorld(true);
+  vrLabelSprite.updateMatrixWorld(true);
+
+  // Check floating angle readout sprite hit (with generous grab radius)
+  vrRaycaster.set(origin, dir);
+  if (vrLabelSprite.visible) {
+    const labelWorldPos = new THREE.Vector3();
+    vrLabelSprite.getWorldPosition(labelWorldPos);
+    const toLabel = labelWorldPos.clone().sub(origin);
+    const proj = toLabel.dot(dir);
+    if (proj > 0.15) {
+      const closestPt = origin.clone().addScaledVector(dir, proj);
+      if (closestPt.distanceTo(labelWorldPos) < 0.24) {
+        vrMenuState.dragTarget = 'label';
+        vrMenuState.menuDragDist = Math.max(0.45, Math.min(3.5, proj));
         return;
       }
     }
-    if (blindState.active) return;
-    const hits = raycaster.intersectObjects([cueMesh, targetMesh], false);
-    if (hits.length > 0) {
-      ctrl.userData.draggingBall = hits[0].object === cueMesh ? 'cue' : 'target';
+  }
+
+  // Check cue / target ball ray hit in XR world
+  const ballHits = vrRaycaster.intersectObjects([cueMesh, targetMesh], false);
+  if (ballHits.length > 0) {
+    vrMenuState.dragTarget = ballHits[0].object === cueMesh ? 'cue' : 'target';
+    vrMenuState.menuDragDist = Math.max(0.4, ballHits[0].distance);
+    return;
+  }
+
+  // Fallback: cloth plane hit near cue or target ball (generous 7.5x radius for standing XR)
+  const clothNormal = new THREE.Vector3(0, 1, 0).applyQuaternion(xrWorldGroup.getWorldQuaternion(new THREE.Quaternion())).normalize();
+  const clothOrigin = new THREE.Vector3(0, BALL_Y, 0);
+  xrWorldGroup.localToWorld(clothOrigin);
+  vrClothPlane.setFromNormalAndCoplanarPoint(clothNormal, clothOrigin);
+  const hitPt = new THREE.Vector3();
+  if (vrRaycaster.ray.intersectPlane(vrClothPlane, hitPt)) {
+    const tbl = tableWorldToInches(hitPt);
+    const dCue = Math.hypot(tbl.x - state.cue.x, tbl.z - state.cue.z);
+    const dTgt = Math.hypot(tbl.x - state.target.x, tbl.z - state.target.z);
+    if (dCue < BALL_R * 7.5 && dCue <= dTgt) {
+      vrMenuState.dragTarget = 'cue';
+      vrMenuState.menuDragDist = Math.max(0.4, hitPt.distanceTo(origin));
+    } else if (dTgt < BALL_R * 7.5) {
+      vrMenuState.dragTarget = 'target';
+      vrMenuState.menuDragDist = Math.max(0.4, hitPt.distanceTo(origin));
     }
-  });
-  ctrl.addEventListener('selectend', () => {
-    ctrl.userData.draggingBall = null;
-  });
-  ctrl.addEventListener('squeezestart', () => {
-    generateRandomAngleSpot();
-  });
-  return ctrl;
+  }
+}
+
+function updateVrControllersAndMenu(nowSec) {
+  const inXr = renderer.xr.isPresenting;
+  vrMenuGroup.visible = inXr;
+  if (inXr) { xrWorldGroup.updateMatrixWorld(true); cueMesh.updateMatrixWorld(true); targetMesh.updateMatrixWorld(true); }
+  vrMenuReticle.visible = false;
+  for (const ray of vrControllerRays) {
+    ray.visible = inXr;
+    if (!inXr && ray.userData.tip) ray.userData.tip.visible = false;
+  }
+  if (!inXr) return;
+
+  const camWorldPos = new THREE.Vector3();
+  renderer.xr.getCamera(camera).getWorldPosition(camWorldPos);
+
+  // Initialize menu comfortably in front-left of headset so Blind Test input is always reachable
+  if (!vrMenuState.menuWorldPos) {
+    const xrCam = renderer.xr.getCamera(camera);
+    const fwd = new THREE.Vector3();
+    xrCam.getWorldDirection(fwd);
+    fwd.y = 0;
+    if (fwd.lengthSq() < 1e-4) fwd.set(0, 0, -1);
+    fwd.normalize();
+    const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
+    const dist = vrMenuState.minimized ? 1.25 : 1.18;
+    const side = vrMenuState.minimized ? -0.48 : -0.35;
+    vrMenuState.menuWorldPos = camWorldPos.clone()
+      .addScaledVector(fwd, dist)
+      .addScaledVector(right, side);
+    vrMenuState.menuWorldPos.y = Math.max(0.95, camWorldPos.y - (vrMenuState.minimized ? 0.34 : 0.14));
+  }
+
+  // Dragging menu with controller trigger
+  if (vrMenuState.draggingMenuController) {
+    const { origin, dir } = getControllerRay(vrMenuState.draggingMenuController);
+    vrMenuState.menuWorldPos.copy(origin).addScaledVector(dir, vrMenuState.menuDragDist);
+  }
+
+  vrMenuGroup.position.copy(vrMenuState.menuWorldPos);
+  vrMenuGroup.lookAt(camWorldPos);
+
+  let hoveredId = null;
+
+  for (const ctrl of vrControllers) {
+    const ray = ctrl.children[0];
+    const { origin, dir } = getControllerRay(ctrl);
+    const res = hitTestVrMenu(origin, dir);
+    if (res && res.point) {
+      vrMenuReticle.visible = true;
+      vrMenuReticle.position.copy(res.point);
+      if (res.btn) hoveredId = res.btn.id;
+    }
+
+    // Drag floating angle readout sprite in 3D space
+    if (vrMenuState.activeController === ctrl && vrMenuState.dragTarget === 'label') {
+      const worldPt = origin.clone().addScaledVector(dir, vrMenuState.menuDragDist);
+      const localPt = xrWorldGroup.worldToLocal(worldPt);
+      vrMenuState.labelOffset = {
+        x: localPt.x - state.target.x,
+        y: Math.max(4, localPt.y - BALL_Y),
+        z: localPt.z - state.target.z
+      };
+    } else if (vrMenuState.activeController === ctrl && vrMenuState.dragTarget) {
+      vrRaycaster.set(origin, dir);
+      const clothNormal = new THREE.Vector3(0, 1, 0).applyQuaternion(xrWorldGroup.getWorldQuaternion(new THREE.Quaternion())).normalize();
+      const clothOrigin = new THREE.Vector3(0, BALL_Y, 0);
+      xrWorldGroup.localToWorld(clothOrigin);
+      vrClothPlane.setFromNormalAndCoplanarPoint(clothNormal, clothOrigin);
+      const hitPt = new THREE.Vector3();
+      if (vrRaycaster.ray.intersectPlane(vrClothPlane, hitPt)) {
+        const tbl = tableWorldToInches(hitPt);
+        const clamped = clampToTable(tbl.x, tbl.z);
+        if (vrMenuState.dragTarget === 'cue') {
+          state.cue.x = clamped.x; state.cue.z = clamped.z;
+        } else {
+          state.target.x = clamped.x; state.target.z = clamped.z;
+        }
+        if (ray && ray.userData.tip) {
+          ray.userData.tip.visible = true;
+          ray.userData.tip.position.copy(hitPt);
+        }
+      }
+    } else if (ray && ray.userData.tip) {
+      ray.userData.tip.visible = false;
+    }
+
+    // Thumbstick locomotion runs ONCE per frame outside the controller loop (below)
+  }
+
+  // Single-pass thumbstick locomotion (prevents double-applying across 2 controllers)
+  const session = renderer.xr.getSession();
+  if (session && session.inputSources) {
+    const xrCam = renderer.xr.getCamera(camera);
+    const forward = new THREE.Vector3();
+    xrCam.getWorldDirection(forward);
+    forward.y = 0;
+    if (forward.lengthSq() > 1e-5) forward.normalize();
+    const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
+
+    for (const inp of session.inputSources) {
+      if (!inp.gamepad) continue;
+      const axes = inp.gamepad.axes || [];
+      let sx = axes[2] || 0;
+      let sz = axes[3] || 0;
+      if (Math.hypot(axes[0] || 0, axes[1] || 0) > Math.hypot(sx, sz)) {
+        sx = axes[0] || 0;
+        sz = axes[1] || 0;
+      }
+      if (Math.hypot(sx, sz) > 0.18) {
+        state.walkToPottingLine = false;
+        syncWalkButtonUI();
+        const speed = 2.6;
+        if (inp.handedness === 'left' || !inp.handedness) {
+          xrWorldGroup.position.addScaledVector(right, -sx * speed * 0.02);
+          xrWorldGroup.position.addScaledVector(forward, sz * speed * 0.02);
+        } else if (inp.handedness === 'right' && Math.abs(sx) > 0.18) {
+          // Smooth continuous yaw rotation (~42 deg/s at full deflection)
+          const yawSpeed = 0.72;
+          xrWorldGroup.rotateY(-sx * yawSpeed * 0.02);
+        }
+      }
+    }
+  }
+
+  if (hoveredId !== vrMenuState.hoveredBtn) {
+    vrMenuState.hoveredBtn = hoveredId;
+    drawVrMenuCanvas();
+  }
+}
+drawVrMenuCanvas();
+
+renderer.xr.addEventListener('sessionstart', () => {
+  xrWorldGroup.scale.setScalar(INCH_TO_METER);
+  xrWorldGroup.position.set(0, TABLE_FLOOR_Y, -1.35);
+  vrMenuState.minimized = true;
+  vrMenuState.menuWorldPos = null;
+  drawVrMenuCanvas();
+  updateXrBanner('In VR (1:1 scale). Menu starts minimized; tap + Menu to expand.');
+});
+renderer.xr.addEventListener('sessionend', () => {
+  xrWorldGroup.scale.setScalar(1);
+  xrWorldGroup.position.set(0, 0, 0);
+  updateXrBanner('Exited VR — back to 2D/3D desktop/browser view.');
 });
 
-const vrPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(VR_CLOTH_Y + BALL_Y * INCH_TO_M * VR_SCALE));
-function updateVrControllerDrags() {
-  if (!renderer.xr.isPresenting) return;
-  for (let idx = 0; idx < vrControllers.length; idx++) {
-    const ctrl = vrControllers[idx];
-    const tempMatrix = new THREE.Matrix4();
-    tempMatrix.identity().extractRotation(ctrl.matrixWorld);
-    raycaster.ray.origin.setFromMatrixPosition(ctrl.matrixWorld);
-    raycaster.ray.direction.set(0, 0, -1).applyMatrix4(tempMatrix);
-
-    // Stop laser beam at VR menu plane (or ball/table) so it never passes through
-    let rayLen = 2.5;
-    let reticlePos = null;
-    if (vrMenuMesh.visible) {
-      const mHits = raycaster.intersectObject(vrMenuMesh, false);
-      if (mHits.length > 0) {
-        rayLen = Math.min(rayLen, mHits[0].distance);
-        reticlePos = mHits[0].point;
-      }
-    }
-    if (!reticlePos) {
-      const bHits = raycaster.intersectObjects([cueMesh, targetMesh], false);
-      if (bHits.length > 0 && bHits[0].distance < rayLen) {
-        rayLen = bHits[0].distance;
-        reticlePos = bHits[0].point;
-      }
-    }
-    if (ctrl.userData.rayLine) ctrl.userData.rayLine.scale.z = rayLen;
-    if (idx === 0) {
-      if (reticlePos) {
-        vrReticleMesh.position.copy(reticlePos);
-        vrReticleMesh.visible = true;
-      } else {
-        vrReticleMesh.visible = false;
-      }
-    }
-
-    const kind = ctrl.userData.draggingBall;
-    if (!kind) continue;
-    const hit = new THREE.Vector3();
-    if (!raycaster.ray.intersectPlane(vrPlane, hit)) continue;
-    const wx = hit.x / (INCH_TO_M * VR_SCALE);
-    const wz = (hit.z - VR_TABLE_Z) / (INCH_TO_M * VR_SCALE);
-    const clamped = clampToTable(wx, wz);
-    if (kind === 'cue') {
-      state.cue.x = clamped.x;
-      state.cue.z = clamped.z;
-    } else if (kind === 'target') {
-      state.target.x = clamped.x;
-      state.target.z = clamped.z;
-    }
-  }
-}
-
-function setVrBanner(msg) {
-  if (!vrStatusBanner) return;
-  if (!msg) { vrStatusBanner.style.display = 'none'; return; }
-  vrStatusBanner.textContent = msg;
-  vrStatusBanner.style.display = 'block';
-}
-
-async function toggleWebXR() {
-  if (currentXrSession) {
-    await currentXrSession.end();
-    return;
-  }
-  if (!navigator.xr || !navigator.xr.isSessionSupported) {
-    setVrBanner('WebXR not available in this browser (use HTTPS / Quest Browser).');
-    return;
-  }
-  const supported = await navigator.xr.isSessionSupported('immersive-vr').catch(() => false);
-  if (!supported) {
-    setVrBanner('immersive-vr not supported on this device.');
-    return;
-  }
-  const savedFog = scene.fog;
-  const savedBg = scene.background;
-  const savedNear = camera.near;
-  const session = await navigator.xr.requestSession('immersive-vr', {
-    optionalFeatures: ['local', 'viewer', 'local-floor']
-  });
-  currentXrSession = session;
-  btnEnterVr.textContent = 'Exit VR';
-  btnEnterVr.classList.add('vr-active');
-  setVrBanner('VR active (v64_drill_16_10_vr): Point & Trigger to drag balls · Squeeze for Random Drill');
-
-  // Stage tableGroup, balls, guides, and menu in vrStage 1.8m ahead & slightly below eye level
-  vrStage.visible = true;
-  vrStage.position.set(0, -0.35, -1.85);
-  vrStage.scale.setScalar(1);
-  scene.add(vrStage);
-  vrStage.add(tableGroup);
-  vrStage.add(cueMesh);
-  vrStage.add(targetMesh);
-  vrStage.add(vrWorldRoot);
-  vrStage.add(vrMenuMesh);
-  vrStage.add(vrReticleMesh);
-
-  tableGroup.scale.setScalar(INCH_TO_M * VR_SCALE);
-  tableGroup.position.set(0, 0, 0);
-  cueShadowMesh.visible = false;
-  targetShadowMesh.visible = false;
-  canopyShadeGroup.visible = false;
-  scene.fog = null;
-  scene.background = new THREE.Color(0x161918);
-  camera.near = 0.02;
-  camera.updateProjectionMatrix();
-  vrMenuMesh.position.set(0.55, 0.25, 0.35);
-  vrMenuMesh.lookAt(0, 0.35, 1.85);
-  vrMenuMesh.visible = true;
-  redrawVrMenu(computePottingGeometry());
-
-  session.addEventListener('end', () => {
-    currentXrSession = null;
-    btnEnterVr.textContent = 'Enter VR (Quest 3)';
-    btnEnterVr.classList.remove('vr-active');
-    setVrBanner('');
-    tableGroup.scale.setScalar(1);
-    tableGroup.position.set(0, 0, 0);
-    scene.fog = savedFog;
-    scene.background = savedBg;
-    camera.near = savedNear;
-    camera.updateProjectionMatrix();
-    scene.add(tableGroup);
-    scene.add(cueMesh);
-    scene.add(targetMesh);
-    scene.add(vrWorldRoot);
-    scene.add(vrMenuMesh);
-    scene.add(vrReticleMesh);
-    vrStage.visible = false;
-    vrWorldRoot.visible = false;
-    vrMenuMesh.visible = false;
-    vrReticleMesh.visible = false;
-    cueShadowMesh.visible = true;
-    targetShadowMesh.visible = true;
-    canopyShadeGroup.visible = true;
-    resize();
-  });
-
-  await renderer.xr.setSession(session);
-}
-
-if (btnEnterVr) {
-  btnEnterVr.addEventListener('click', () => { toggleWebXR(); });
-}
-
-
-// --- Compact Moveable HUD (Desktop/Android + WebXR DOM Overlay) ---
-(function initMoveableHud() {
-  const panel = document.getElementById('hud-controls');
-  const bar = document.getElementById('hud-drag-bar');
-  const collapseBtn = document.getElementById('hud-collapse-btn');
-  if (!panel || !bar) return;
-
-  let offsetX = 0, offsetY = 0;
-  let draggingHud = false;
-  let startX = 0, startY = 0;
-
-  const clampHud = () => {
-    const rect = panel.getBoundingClientRect();
-    const minX = -rect.left + offsetX + 6;
-    const maxX = window.innerWidth - rect.right + offsetX - 6;
-    const minY = -rect.top + offsetY + 6;
-    const maxY = window.innerHeight - rect.bottom + offsetY - 6;
-    if (maxX >= minX) offsetX = Math.max(minX, Math.min(maxX, offsetX));
-    if (maxY >= minY) offsetY = Math.max(minY, Math.min(maxY, offsetY));
-    panel.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0)`;
-  };
-
-  bar.addEventListener('pointerdown', (e) => {
-    if (e.target === collapseBtn) return;
-    e.stopPropagation();
-    draggingHud = true;
-    startX = e.clientX - offsetX;
-    startY = e.clientY - offsetY;
-    bar.setPointerCapture(e.pointerId);
-  });
-  bar.addEventListener('pointermove', (e) => {
-    if (!draggingHud) return;
-    e.stopPropagation();
-    offsetX = e.clientX - startX;
-    offsetY = e.clientY - startY;
-    clampHud();
-  });
-  const stopHudDrag = () => { draggingHud = false; };
-  bar.addEventListener('pointerup', stopHudDrag);
-  bar.addEventListener('pointercancel', stopHudDrag);
-
-  if (collapseBtn) {
-    collapseBtn.addEventListener('pointerdown', e => e.stopPropagation());
-    collapseBtn.addEventListener('click', () => {
-      const collapsed = panel.classList.toggle('is-collapsed');
-      collapseBtn.textContent = collapsed ? '+' : '_';
-      clampHud();
-    });
-  }
-  window.addEventListener('resize', clampHud);
-})();
-
 let last = performance.now();
+let playLast = performance.now();
 function tick(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
+  const pDt = Math.min(0.05, (now - playLast) / 1000);
+  playLast = now;
 
   const geo = computePottingGeometry();
   cueMesh.position.set(state.cue.x, BALL_Y, state.cue.z);
@@ -3940,27 +3793,22 @@ function tick(now) {
   if (playStatusEl) {
     playStatusEl.textContent = '';
   }
+  const ptSpot = getPocketJawTarget(state.pocket, state.target);
+  updateJawGuides(state.pocket, state.target, ptSpot);
 
-  const isXr = renderer.xr.isPresenting;
-  if (isXr) {
-    try { updateVrControllerDrags(); } catch (e) { console.warn('XR drag err:', e); }
-    const ballScale = INCH_TO_M * VR_SCALE;
-    cueMesh.scale.setScalar(ballScale);
-    targetMesh.scale.setScalar(ballScale);
-    cueMesh.position.set(state.cue.x * ballScale, BALL_Y * ballScale, state.cue.z * ballScale);
-    targetMesh.position.set(state.target.x * ballScale, BALL_Y * ballScale, state.target.z * ballScale);
-    updateVrGuides(geo);
-    redrawVrMenu(geo);
-    octx.clearRect(0, 0, overlay.width, overlay.height);
-  } else {
-    cueMesh.scale.setScalar(1);
-    targetMesh.scale.setScalar(1);
-    vrWorldRoot.visible = false;
+  if (!renderer.xr.isPresenting) {
+    xrWorldGroup.scale.setScalar(1);
+    xrWorldGroup.position.set(0, 0, 0);
     updateCamera(dt);
+  }
+  updateVrGuides(geo);
+  updateVrControllersAndMenu(now / 1000);
+  renderer.render(scene, camera);
+  if (!renderer.xr.isPresenting) {
     drawOverlay(geo);
   }
-  renderer.render(scene, camera);
   updateHUD(geo);
+  if (renderer.xr.isPresenting && (now % 250 < 20)) drawVrMenuCanvas();
 }
 
 renderer.setAnimationLoop(tick);
