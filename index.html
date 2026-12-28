@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>3D Snooker Potting Angle Tool — Quest 3 WebXR v69 (Moveable Menu + Reticle + Full VR Controls)</title>
+<title>3D Snooker Potting Angle Tool — Quest 3 WebXR v70 (Non-Blocking HUD + Moveable Angle Sprite + Clean VR Drag Bar)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
   html, body {
@@ -35,6 +35,17 @@
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
   }
 
+  #hud-drag-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 3px 6px; margin: -3px -3px 5px -3px;
+    background: rgba(20, 38, 29, 0.9);
+    border: 1px solid rgba(132, 204, 158, 0.25);
+    border-radius: 7px;
+    font-size: 7.5px; font-weight: 700; letter-spacing: 0.06em;
+    color: #9dc2ab; text-transform: uppercase;
+    cursor: move; touch-action: none;
+  }
+  #hud-drag-bar:hover { color: #fde68a; border-color: rgba(253, 230, 138, 0.45); }
   #hud-controls {
     top: 10px; right: 10px;
     padding: 7px;
@@ -386,6 +397,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 <button id="hud-mobile-toggle" type="button" aria-label="Toggle Controls Menu">☰ Menu</button>
 <div id="hud-controls" class="hud-panel">
+  <div id="hud-drag-bar" title="Drag to move HUD"><span>:: Move HUD</span><span>v70</span></div>
   <div class="cut-box">
     <button id="btn-cut-deg" class="eye-toggle-btn" type="button" title="Toggle Angle Readout" aria-label="Toggle Angle Readout" aria-pressed="true">
       <svg id="eye-icon-on" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -624,7 +636,7 @@ if (navigator.xr && navigator.xr.isSessionSupported) {
   navigator.xr.isSessionSupported('immersive-vr').then(supported => {
     if (supported) {
       mountSafeVrButton();
-      updateXrBanner('WebXR VR ready — v69 full VR controls + moveable menu + reticle.');
+      updateXrBanner('WebXR VR ready — v70 non-blocking angle readout + clear drag bar + blind test ready.');
     } else {
       updateXrBanner('2D/3D mode active (immersive-vr not reported on this context).');
     }
@@ -2605,6 +2617,37 @@ if (hudControlsEl) {
   hudControlsEl.addEventListener('pointerdown', e => { e.stopPropagation(); });
   hudControlsEl.addEventListener('touchstart', e => { e.stopPropagation(); }, { passive: true });
 }
+
+// Desktop movable HUD drag bar
+const hudDragBar = document.getElementById('hud-drag-bar');
+if (hudDragBar && hudControlsEl) {
+  let hudDragging = false, hudStartX = 0, hudStartY = 0, hudOrigLeft = 0, hudOrigTop = 0;
+  hudDragBar.addEventListener('pointerdown', e => {
+    e.stopPropagation();
+    hudDragging = true;
+    const rect = hudControlsEl.getBoundingClientRect();
+    hudStartX = e.clientX;
+    hudStartY = e.clientY;
+    hudOrigLeft = rect.left;
+    hudOrigTop = rect.top;
+    hudControlsEl.style.right = 'auto';
+    hudControlsEl.style.left = hudOrigLeft + 'px';
+    hudControlsEl.style.top = hudOrigTop + 'px';
+    hudDragBar.setPointerCapture(e.pointerId);
+  });
+  hudDragBar.addEventListener('pointermove', e => {
+    if (!hudDragging) return;
+    e.stopPropagation();
+    const nx = Math.max(4, Math.min(window.innerWidth - 140, hudOrigLeft + (e.clientX - hudStartX)));
+    const ny = Math.max(4, Math.min(window.innerHeight - 80, hudOrigTop + (e.clientY - hudStartY)));
+    hudControlsEl.style.left = nx + 'px';
+    hudControlsEl.style.top = ny + 'px';
+  });
+  hudDragBar.addEventListener('pointerup', e => {
+    hudDragging = false;
+    try { hudDragBar.releasePointerCapture(e.pointerId); } catch (_) {}
+  });
+}
 const hudMobileToggle = document.getElementById('hud-mobile-toggle');
 const isMobileLayout = () => window.matchMedia('(max-width: 820px), (pointer: coarse)').matches;
 if (hudMobileToggle && hudControlsEl) {
@@ -3059,7 +3102,13 @@ function updateVrGuides(geo) {
     vrLabelCtx.fillText(degStr, 128, 66);
     vrLabelTex.needsUpdate = true;
   }
-  vrLabelSprite.position.set(state.target.x, BALL_Y + 12, state.target.z);
+  vrLabelSprite.visible = !blindState.active && state.showCutDeg;
+  if (!vrMenuState.labelOffset) vrMenuState.labelOffset = { x: 0, y: 12, z: 0 };
+  vrLabelSprite.position.set(
+    state.target.x + vrMenuState.labelOffset.x,
+    BALL_Y + vrMenuState.labelOffset.y,
+    state.target.z + vrMenuState.labelOffset.z
+  );
 }
 
 
@@ -3201,9 +3250,9 @@ function rebuildVrMenuLayout() {
     vrMenuState.buttons.push({ id, label, cx, cy, w, h, action, isActiveFn, isDragHandle });
   };
 
-  // Top bar: Drag handle + Minimize
-  addBtn('move_panel', ':: Drag Menu', -0.22, 0.305, 0.36, 0.072, null, () => false, true);
-  addBtn('minimize', '— Min', 0.36, 0.305, 0.18, 0.072, () => {
+  // Top bar: Drag handle + Minimize (positioned ABOVE the angle readout so it never blocks it)
+  addBtn('move_panel', ':: Drag Menu', -0.22, 0.335, 0.36, 0.056, null, () => false, true);
+  addBtn('minimize', '— Min', 0.36, 0.335, 0.18, 0.056, () => {
     vrMenuState.minimized = true;
     drawVrMenuCanvas();
   }, () => false);
@@ -3348,18 +3397,18 @@ function drawVrMenuCanvas() {
   vrMenuCtx.lineWidth = 4;
   vrMenuCtx.strokeRect(6, 6, w - 12, h - 12);
 
-  // Live angle readout badge
+  // Live angle readout badge (positioned cleanly below the drag bar)
   vrMenuCtx.fillStyle = '#fde68a';
-  vrMenuCtx.font = 'bold 38px sans-serif';
+  vrMenuCtx.font = 'bold 34px sans-serif';
   vrMenuCtx.textAlign = 'left';
-  vrMenuCtx.fillText(`Cut: ${degText}`, 26, 62);
+  vrMenuCtx.fillText(`Cut: ${degText}`, 26, 102);
 
   const statusTxt = blindState.active
     ? `Blind ${blindState.hits}/${blindState.attempts}`
-    : (sightFeedbackEl && sightFeedbackEl.textContent ? sightFeedbackEl.textContent.slice(0, 26) : 'v69 Ready');
+    : (sightFeedbackEl && sightFeedbackEl.textContent ? sightFeedbackEl.textContent.slice(0, 28) : 'v70 Ready');
   vrMenuCtx.fillStyle = '#86efac';
-  vrMenuCtx.font = 'bold 20px sans-serif';
-  vrMenuCtx.fillText(statusTxt, 26, 98);
+  vrMenuCtx.font = 'bold 19px sans-serif';
+  vrMenuCtx.fillText(statusTxt, 26, 128);
 
   for (const b of vrMenuState.buttons) {
     const px = ((b.cx + MENU_W * 0.5) / MENU_W) * w;
@@ -3429,8 +3478,18 @@ function handleVrSelectStart(ctrl) {
     }
   }
 
-  // Check cue / target ball ray hit in XR world
+  // Check floating angle readout sprite hit so user can drag it out of their sightline
   vrRaycaster.set(origin, dir);
+  if (vrLabelSprite.visible) {
+    const labelHits = vrRaycaster.intersectObject(vrLabelSprite, false);
+    if (labelHits.length > 0) {
+      vrMenuState.dragTarget = 'label';
+      vrMenuState.menuDragDist = Math.max(0.4, Math.min(3.5, labelHits[0].point.distanceTo(origin)));
+      return;
+    }
+  }
+
+  // Check cue / target ball ray hit in XR world
   const ballHits = vrRaycaster.intersectObjects([cueMesh, targetMesh], false);
   if (ballHits.length > 0) {
     vrMenuState.dragTarget = ballHits[0].object === cueMesh ? 'cue' : 'target';
@@ -3494,8 +3553,16 @@ function updateVrControllersAndMenu(nowSec) {
       if (res.btn) hoveredId = res.btn.id;
     }
 
-    // Drag ball on cloth while trigger is held
-    if (vrMenuState.activeController === ctrl && vrMenuState.dragTarget) {
+    // Drag floating angle readout sprite in 3D space
+    if (vrMenuState.activeController === ctrl && vrMenuState.dragTarget === 'label') {
+      const worldPt = origin.clone().addScaledVector(dir, vrMenuState.menuDragDist);
+      const localPt = xrWorldGroup.worldToLocal(worldPt);
+      vrMenuState.labelOffset = {
+        x: localPt.x - state.target.x,
+        y: Math.max(4, localPt.y - BALL_Y),
+        z: localPt.z - state.target.z
+      };
+    } else if (vrMenuState.activeController === ctrl && vrMenuState.dragTarget) {
       vrRaycaster.set(origin, dir);
       const clothNormal = new THREE.Vector3(0, 1, 0).applyQuaternion(xrWorldGroup.getWorldQuaternion(new THREE.Quaternion())).normalize();
       const clothOrigin = new THREE.Vector3(0, BALL_Y, 0);
