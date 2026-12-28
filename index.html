@@ -3723,7 +3723,8 @@ const vrControllers = [0, 1].map(idx => {
 const vrPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(VR_CLOTH_Y + BALL_Y * INCH_TO_M));
 function updateVrControllerDrags() {
   if (!renderer.xr.isPresenting) return;
-  for (const ctrl of vrControllers) {
+  for (let idx = 0; idx < vrControllers.length; idx++) {
+    const ctrl = vrControllers[idx];
     const tempMatrix = new THREE.Matrix4();
     tempMatrix.identity().extractRotation(ctrl.matrixWorld);
     raycaster.ray.origin.setFromMatrixPosition(ctrl.matrixWorld);
