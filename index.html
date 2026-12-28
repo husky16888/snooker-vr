@@ -3609,6 +3609,12 @@ vrMenuMesh.position.set(0.55, VR_CLOTH_Y + 0.42, -0.75);
 vrMenuMesh.lookAt(0, VR_CLOTH_Y + 0.55, 0.35);
 vrMenuMesh.visible = false;
 scene.add(vrMenuMesh);
+const vrReticleGeo = new THREE.SphereGeometry(0.012, 16, 12);
+const vrReticleMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+const vrReticleMesh = new THREE.Mesh(vrReticleGeo, vrReticleMat);
+vrReticleMesh.visible = false;
+scene.add(vrReticleMesh);
+
 
 const vrMenuButtons = [
   { id: 'drill', label: 'Random Drill', x: 28, y: 120, w: 220, h: 64 },
@@ -3723,13 +3729,32 @@ function updateVrControllerDrags() {
     raycaster.ray.origin.setFromMatrixPosition(ctrl.matrixWorld);
     raycaster.ray.direction.set(0, 0, -1).applyMatrix4(tempMatrix);
 
-    // Stop laser beam at VR menu plane so it never passes through
+    // Stop laser beam at VR menu plane (or ball/table) so it never passes through
     let rayLen = 2.5;
+    let reticlePos = null;
     if (vrMenuMesh.visible) {
       const mHits = raycaster.intersectObject(vrMenuMesh, false);
-      if (mHits.length > 0) rayLen = Math.min(rayLen, mHits[0].distance);
+      if (mHits.length > 0) {
+        rayLen = Math.min(rayLen, mHits[0].distance);
+        reticlePos = mHits[0].point;
+      }
+    }
+    if (!reticlePos) {
+      const bHits = raycaster.intersectObjects([cueMesh, targetMesh], false);
+      if (bHits.length > 0 && bHits[0].distance < rayLen) {
+        rayLen = bHits[0].distance;
+        reticlePos = bHits[0].point;
+      }
     }
     if (ctrl.userData.rayLine) ctrl.userData.rayLine.scale.z = rayLen;
+    if (idx === 0) {
+      if (reticlePos) {
+        vrReticleMesh.position.copy(reticlePos);
+        vrReticleMesh.visible = true;
+      } else {
+        vrReticleMesh.visible = false;
+      }
+    }
 
     const kind = ctrl.userData.draggingBall;
     if (!kind) continue;
@@ -3783,6 +3808,8 @@ async function toggleWebXR() {
   cueShadowMesh.visible = false;
   targetShadowMesh.visible = false;
   canopyShadeGroup.visible = false;
+  vrMenuMesh.position.set(0.42, VR_CLOTH_Y + 0.48, -0.68);
+  vrMenuMesh.lookAt(0, VR_CLOTH_Y + 0.55, 0.35);
   vrMenuMesh.visible = true;
   redrawVrMenu(computePottingGeometry());
 
@@ -3795,6 +3822,7 @@ async function toggleWebXR() {
     tableGroup.position.set(0, 0, 0);
     vrWorldRoot.visible = false;
     vrMenuMesh.visible = false;
+    vrReticleMesh.visible = false;
     cueShadowMesh.visible = true;
     targetShadowMesh.visible = true;
     canopyShadeGroup.visible = true;
