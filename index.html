@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>3D Snooker Potting Angle Tool — Quest 3 WebXR v70 (Non-Blocking HUD + Moveable Angle Sprite + Clean VR Drag Bar)</title>
+<title>3D Snooker Potting Angle Tool — Quest 3 WebXR v71 (VR Walk Line + XR Locomotion + Ball Grab + Moveable Angle Window)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
   html, body {
@@ -397,7 +397,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 <button id="hud-mobile-toggle" type="button" aria-label="Toggle Controls Menu">☰ Menu</button>
 <div id="hud-controls" class="hud-panel">
-  <div id="hud-drag-bar" title="Drag to move HUD"><span>:: Move HUD</span><span>v70</span></div>
+  <div id="hud-drag-bar" title="Drag to move HUD"><span>:: Move HUD</span><span>v71</span></div>
   <div class="cut-box">
     <button id="btn-cut-deg" class="eye-toggle-btn" type="button" title="Toggle Angle Readout" aria-label="Toggle Angle Readout" aria-pressed="true">
       <svg id="eye-icon-on" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -636,7 +636,7 @@ if (navigator.xr && navigator.xr.isSessionSupported) {
   navigator.xr.isSessionSupported('immersive-vr').then(supported => {
     if (supported) {
       mountSafeVrButton();
-      updateXrBanner('WebXR VR ready — v70 non-blocking angle readout + clear drag bar + blind test ready.');
+      updateXrBanner('WebXR VR ready — v71 VR walk-line, headset locomotion, ball grab & moveable angle readout ready.');
     } else {
       updateXrBanner('2D/3D mode active (immersive-vr not reported on this context).');
     }
@@ -2367,6 +2367,22 @@ function alignCueStraight(distFromTarget = 14.0) {
   );
   state.cue.x = clamped.x;
   state.cue.z = clamped.z;
+  state.aimOffsetX = 0;
+  state.aimOffsetZ = 0;
+  state.standingLocked = false;
+  if (typeof vrMenuState !== 'undefined') {
+    vrMenuState.labelOffset = { x: 0, y: 12, z: 0 };
+  }
+  if (typeof cueMesh !== 'undefined') {
+    cueMesh.position.set(state.cue.x, BALL_Y, state.cue.z);
+    cueMesh.updateMatrixWorld(true);
+  }
+  if (typeof updateVrGuides === 'function') {
+    updateVrGuides(computePottingGeometry());
+  }
+  if (typeof drawVrMenuCanvas === 'function') {
+    drawVrMenuCanvas();
+  }
 }
 
 function buildColorButtons() {
@@ -3337,6 +3353,9 @@ function rebuildVrMenuLayout() {
   addBtn('tog_walk', 'Walk Line', 0.38, -0.205, 0.16, 0.06, () => {
     state.walkToPottingLine = !state.walkToPottingLine;
     syncWalkButtonUI();
+    if (renderer.xr.isPresenting) {
+      applyVrWalkLinePosition();
+    }
   }, () => state.walkToPottingLine);
 
   // Blind Sight-Test controls
@@ -3346,10 +3365,13 @@ function rebuildVrMenuLayout() {
   addBtn('blind_reveal', 'Reveal', 0.01, -0.295, 0.24, 0.066, () => {
     btnBlindReveal.click();
   }, () => false);
-  addBtn('tog_deg', state.showCutDeg ? 'Deg: ON' : 'Deg: OFF', 0.29, -0.295, 0.26, 0.066, () => {
+  addBtn('tog_deg', state.showCutDeg ? 'Deg: ON' : 'Deg: OFF', 0.23, -0.295, 0.17, 0.066, () => {
     state.showCutDeg = !state.showCutDeg;
     syncEyeButtonUI();
   }, () => state.showCutDeg);
+  addBtn('rst_lbl', 'Rst °', 0.385, -0.295, 0.12, 0.066, () => {
+    vrMenuState.labelOffset = { x: 0, y: 12, z: 0 };
+  }, () => false);
 }
 
 function drawVrMenuCanvas() {
@@ -3405,7 +3427,7 @@ function drawVrMenuCanvas() {
 
   const statusTxt = blindState.active
     ? `Blind ${blindState.hits}/${blindState.attempts}`
-    : (sightFeedbackEl && sightFeedbackEl.textContent ? sightFeedbackEl.textContent.slice(0, 28) : 'v70 Ready');
+    : (sightFeedbackEl && sightFeedbackEl.textContent ? sightFeedbackEl.textContent.slice(0, 28) : 'v71 Ready');
   vrMenuCtx.fillStyle = '#86efac';
   vrMenuCtx.font = 'bold 19px sans-serif';
   vrMenuCtx.fillText(statusTxt, 26, 128);
@@ -3462,6 +3484,21 @@ function tableWorldToInches(worldPt) {
   return { x: localPt.x, z: localPt.z };
 }
 
+function applyVrWalkLinePosition() {
+  xrWorldGroup.scale.setScalar(INCH_TO_METER);
+  if (state.walkToPottingLine) {
+    const sl = computePottingLineSightline();
+    // Shift table so user stands behind the potting line looking toward the object ball/pocket
+    xrWorldGroup.position.set(
+      -sl.px * INCH_TO_METER,
+      TABLE_FLOOR_Y - (sl.py - 34.9) * INCH_TO_METER,
+      -sl.pz * INCH_TO_METER - 1.15
+    );
+  } else {
+    xrWorldGroup.position.set(0, TABLE_FLOOR_Y, -1.35);
+  }
+  xrWorldGroup.updateMatrixWorld(true);
+}
 function handleVrSelectStart(ctrl) {
   const { origin, dir } = getControllerRay(ctrl);
   const res = hitTestVrMenu(origin, dir);
@@ -3478,14 +3515,25 @@ function handleVrSelectStart(ctrl) {
     }
   }
 
-  // Check floating angle readout sprite hit so user can drag it out of their sightline
+  xrWorldGroup.updateMatrixWorld(true);
+  cueMesh.updateMatrixWorld(true);
+  targetMesh.updateMatrixWorld(true);
+  vrLabelSprite.updateMatrixWorld(true);
+
+  // Check floating angle readout sprite hit (with generous grab radius)
   vrRaycaster.set(origin, dir);
   if (vrLabelSprite.visible) {
-    const labelHits = vrRaycaster.intersectObject(vrLabelSprite, false);
-    if (labelHits.length > 0) {
-      vrMenuState.dragTarget = 'label';
-      vrMenuState.menuDragDist = Math.max(0.4, Math.min(3.5, labelHits[0].point.distanceTo(origin)));
-      return;
+    const labelWorldPos = new THREE.Vector3();
+    vrLabelSprite.getWorldPosition(labelWorldPos);
+    const toLabel = labelWorldPos.clone().sub(origin);
+    const proj = toLabel.dot(dir);
+    if (proj > 0.15) {
+      const closestPt = origin.clone().addScaledVector(dir, proj);
+      if (closestPt.distanceTo(labelWorldPos) < 0.24) {
+        vrMenuState.dragTarget = 'label';
+        vrMenuState.menuDragDist = Math.max(0.45, Math.min(3.5, proj));
+        return;
+      }
     }
   }
 
@@ -3493,10 +3541,11 @@ function handleVrSelectStart(ctrl) {
   const ballHits = vrRaycaster.intersectObjects([cueMesh, targetMesh], false);
   if (ballHits.length > 0) {
     vrMenuState.dragTarget = ballHits[0].object === cueMesh ? 'cue' : 'target';
+    vrMenuState.menuDragDist = Math.max(0.4, ballHits[0].distance);
     return;
   }
 
-  // Fallback: cloth plane hit near cue or target ball
+  // Fallback: cloth plane hit near cue or target ball (generous 7.5x radius for standing XR)
   const clothNormal = new THREE.Vector3(0, 1, 0).applyQuaternion(xrWorldGroup.getWorldQuaternion(new THREE.Quaternion())).normalize();
   const clothOrigin = new THREE.Vector3(0, BALL_Y, 0);
   xrWorldGroup.localToWorld(clothOrigin);
@@ -3504,10 +3553,14 @@ function handleVrSelectStart(ctrl) {
   const hitPt = new THREE.Vector3();
   if (vrRaycaster.ray.intersectPlane(vrClothPlane, hitPt)) {
     const tbl = tableWorldToInches(hitPt);
-    if (Math.hypot(tbl.x - state.cue.x, tbl.z - state.cue.z) < BALL_R * 4.5) {
+    const dCue = Math.hypot(tbl.x - state.cue.x, tbl.z - state.cue.z);
+    const dTgt = Math.hypot(tbl.x - state.target.x, tbl.z - state.target.z);
+    if (dCue < BALL_R * 7.5 && dCue <= dTgt) {
       vrMenuState.dragTarget = 'cue';
-    } else if (Math.hypot(tbl.x - state.target.x, tbl.z - state.target.z) < BALL_R * 4.5) {
+      vrMenuState.menuDragDist = Math.max(0.4, hitPt.distanceTo(origin));
+    } else if (dTgt < BALL_R * 7.5) {
       vrMenuState.dragTarget = 'target';
+      vrMenuState.menuDragDist = Math.max(0.4, hitPt.distanceTo(origin));
     }
   }
 }
@@ -3586,25 +3639,31 @@ function updateVrControllersAndMenu(nowSec) {
       ray.userData.tip.visible = false;
     }
 
-    // Thumbstick locomotion (left/right stick axes[2,3] in WebXR Gamepad)
+    // Thumbstick locomotion using headset camera (supports Quest 3 & Immersive Web Emulator axis mappings)
     const session = renderer.xr.getSession();
     if (session && session.inputSources) {
-      for (const src of session.inputSources) {
-        if (!src.gamepad) continue;
-        const axes = src.gamepad.axes || [];
-        const sx = axes[2] || 0;
-        const sz = axes[3] || 0;
+      const xrCam = renderer.xr.getCamera(camera);
+      const forward = new THREE.Vector3();
+      xrCam.getWorldDirection(forward);
+      forward.y = 0;
+      if (forward.lengthSq() > 1e-5) forward.normalize();
+      const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
+
+      for (const inp of session.inputSources) {
+        if (!inp.gamepad) continue;
+        const axes = inp.gamepad.axes || [];
+        let sx = axes[2] || 0;
+        let sz = axes[3] || 0;
+        if (Math.hypot(axes[0] || 0, axes[1] || 0) > Math.hypot(sx, sz)) {
+          sx = axes[0] || 0;
+          sz = axes[1] || 0;
+        }
         if (Math.hypot(sx, sz) > 0.22) {
-          const speed = 1.65;
-          const forward = new THREE.Vector3();
-          camera.getWorldDirection(forward);
-          forward.y = 0;
-          if (forward.lengthSq() > 1e-5) forward.normalize();
-          const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
-          if (src.handedness === 'left') {
-            xrWorldGroup.position.addScaledVector(right, -sx * speed * 0.016);
-            xrWorldGroup.position.addScaledVector(forward, -sz * speed * 0.016);
-          } else if (src.handedness === 'right' && Math.abs(sx) > 0.65 && (nowSec - vrMenuState.lastSnapTime) > 0.35) {
+          const speed = 2.4;
+          if (inp.handedness === 'left' || !inp.handedness) {
+            xrWorldGroup.position.addScaledVector(right, -sx * speed * 0.02);
+            xrWorldGroup.position.addScaledVector(forward, -sz * speed * 0.02);
+          } else if (inp.handedness === 'right' && Math.abs(sx) > 0.65 && (nowSec - vrMenuState.lastSnapTime) > 0.35) {
             xrWorldGroup.rotateY(-Math.sign(sx) * (Math.PI / 6));
             vrMenuState.lastSnapTime = nowSec;
           }
