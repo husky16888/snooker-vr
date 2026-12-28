@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>3D Snooker Potting Angle Tool — Quest 3 WebXR v87 (VR 15/30/45/90 + Blind Guess + Aim Fix + XR Locomotion + Ball Grab + Moveable Angle Window)</title>
+<title>3D Snooker Potting Angle Tool — Quest 3 WebXR v88 (VR 15/30/45/90 + Blind Guess + Aim Fix + XR Locomotion + Ball Grab + Moveable Angle Window)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
   html, body {
@@ -397,7 +397,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 <button id="hud-mobile-toggle" type="button" aria-label="Toggle Controls Menu">☰ Menu</button>
 <div id="hud-controls" class="hud-panel">
-  <div id="hud-drag-bar" title="Drag to move HUD"><span>:: Move HUD</span><span>v87</span></div>
+  <div id="hud-drag-bar" title="Drag to move HUD"><span>:: Move HUD</span><span>v88</span></div>
   <div class="cut-box">
     <button id="btn-cut-deg" class="eye-toggle-btn" type="button" title="Toggle Angle Readout" aria-label="Toggle Angle Readout" aria-pressed="true">
       <svg id="eye-icon-on" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -636,7 +636,7 @@ if (navigator.xr && navigator.xr.isSessionSupported) {
   navigator.xr.isSessionSupported('immersive-vr').then(supported => {
     if (supported) {
       mountSafeVrButton();
-      updateXrBanner('WebXR VR ready — v87 VR walk-line, headset locomotion, ball grab & moveable angle readout ready.');
+      updateXrBanner('WebXR VR ready — v88 VR walk-line, headset locomotion, ball grab & moveable angle readout ready.');
     } else {
       updateXrBanner('2D/3D mode active (immersive-vr not reported on this context).');
     }
@@ -3451,7 +3451,7 @@ function drawVrMenuCanvas() {
 
   const statusTxt = blindState.active
     ? `Blind ${blindState.hits}/${blindState.attempts}`
-    : (sightFeedbackEl && sightFeedbackEl.textContent ? sightFeedbackEl.textContent.slice(0, 28) : 'v87 Ready');
+    : (sightFeedbackEl && sightFeedbackEl.textContent ? sightFeedbackEl.textContent.slice(0, 28) : 'v88 Ready');
   vrMenuCtx.fillStyle = '#86efac';
   vrMenuCtx.font = 'bold 19px sans-serif';
   vrMenuCtx.fillText(statusTxt, 26, 128);
@@ -3509,22 +3509,23 @@ function tableWorldToInches(worldPt) {
 }
 
 function applyVrWalkLinePosition() {
-  // In WebXR local-floor space, the headset is at (cPos.x, cPos.y, cPos.z) facing -Z in camera-local space.
-  // We want the player to stand at ~1.75 m (68.9 in) behind the WHITE CUE BALL along the
-  // CUE -> OBJECT BALL sightline, with their eyes at 175 cm (1.75 m) above the floor (so the cloth
-  // bed sits ~34.9 in / ~0.886 m below eye level), and looking straight through Cue -> Object -> Pocket.
+  // Realistic 175 cm standing sightline OUTSIDE the table rails:
+  // Stand 1.75 m behind the WHITE CUE BALL along the backward cue-to-object axis,
+  // with the table rotated around Y so the player looks straight through:
+  //   Player (1.75 m behind cue) -> White Cue Ball -> Object Ball -> Pocket (-Z).
+  // Also computes the furthest cushion/rail clearance along the backward ray so the
+  // player is never placed inside the rail or cushion, and clamps the cloth bed height
+  // to a realistic tournament table height (~0.86 m) relative to the 1.75 m standing eye.
   const xrCam = renderer.xr.getCamera(camera);
   const cPos = new THREE.Vector3();
   xrCam.getWorldPosition(cPos);
   const safeCamX = Number.isFinite(cPos.x) ? cPos.x : 0;
   const safeCamZ = Number.isFinite(cPos.z) ? cPos.z : 0;
-  const eyeHeightM = 1.75; // 175 cm standing sightline height
-  const clothDropM = 34.9 * INCH_TO_METER; // ~0.886 m below eye level (matches desktop 175cm view)
-  const standDistFromCueM = 1.75; // 175 cm behind the white cue ball
+  const actualEyeY = (Number.isFinite(cPos.y) && cPos.y > 0.5) ? cPos.y : 1.75;
 
   const geo = computePottingGeometry();
 
-  // Vector from object ball -> cue ball (backward along the cue-to-object shot axis)
+  // Backward axis in table-local inches: object ball -> cue ball
   let backX = state.cue.x - state.target.x;
   let backZ = state.cue.z - state.target.z;
   let backLen = Math.hypot(backX, backZ);
@@ -3536,34 +3537,39 @@ function applyVrWalkLinePosition() {
   backX /= backLen;
   backZ /= backLen;
 
-  // Forward shot axis in table-local inches: cue ball -> object ball
-  const fwdLocalX = -backX;
-  const fwdLocalZ = -backZ;
-
-  // Rotate xrWorldGroup around Y so (fwdLocalX, 0, fwdLocalZ) points straight along -Z (forward)
-  const yaw = Math.atan2(fwdLocalX, -fwdLocalZ);
+  // Forward shot axis (cue -> object) aligned to -Z
+  const fwdX = -backX;
+  const fwdZ = -backZ;
+  const yaw = Math.atan2(fwdX, -fwdZ);
   const rotY = -yaw;
 
   xrWorldGroup.scale.setScalar(INCH_TO_METER);
   xrWorldGroup.rotation.set(0, rotY, 0);
 
-  // Compute rotated cue-ball offset in meters relative to xrWorldGroup origin
+  // Place the cue ball at (safeCamX, clothY, safeCamZ - standDistM) so the player
+  // stands 1.75 m behind the cue ball in Walk Line mode (1.35 m in Drill Mode),
+  // with the object ball further down -Z (never flipped left/right).
+  const standDistM = state.walkToPottingLine ? 1.75 : 1.35;
+
+  // Keep the player outside the rail/cushion perimeter if the shot is near an edge
+  const railPadIn = HALF_W + railThick + 12.0;
+  const endPadIn = HALF_L + railThick + 12.0;
+  const cueDistToEdgeX = Math.max(0, railPadIn - Math.abs(state.cue.x));
+  const cueDistToEdgeZ = Math.max(0, endPadIn - Math.abs(state.cue.z));
+  const edgeClearanceM = Math.min(cueDistToEdgeX, cueDistToEdgeZ) * INCH_TO_METER;
+  const effectiveDistM = state.walkToPottingLine
+    ? Math.max(1.15, Math.min(standDistM, edgeClearanceM > 0.85 ? standDistM : 1.45))
+    : 1.35;
+
   const cueRelM = new THREE.Vector3(state.cue.x * INCH_TO_METER, 0, state.cue.z * INCH_TO_METER);
   cueRelM.applyAxisAngle(new THREE.Vector3(0, 1, 0), rotY);
 
-  // In walkToPottingLine mode:
-  //   Player stands at (safeCamX, eyeHeightM, safeCamZ).
-  //   White cue ball is placed 1.75 m in front of the player along -Z (so distance cue -> player = 1.75 m),
-  //   and object ball is ahead of the cue ball along -Z (so player -> cue -> object is collinear).
-  // In default VR Drill mode:
-  //   White cue ball is placed ~1.35 m in front of the player, still aligned along -Z.
-  const cueForwardDistM = state.walkToPottingLine ? standDistFromCueM : 1.35;
   const targetCueWorldX = safeCamX;
-  const targetCueWorldZ = safeCamZ - cueForwardDistM;
+  const targetCueWorldZ = safeCamZ - effectiveDistM;
 
-  // Cloth Y is eyeHeightM - clothDropM (clamped so floor/table stay realistic)
-  const actualEyeY = (Number.isFinite(cPos.y) && cPos.y > 0.5) ? cPos.y : eyeHeightM;
-  const clothWorldY = Math.max(0.45, Math.min(1.25, actualEyeY - clothDropM));
+  // Realistic 12ft tournament table bed height: ~33.8 in (~0.86 m) below 1.75 m eye -> ~0.89 m bed
+  const clothDropM = 34.9 * INCH_TO_METER;
+  const clothWorldY = Math.max(0.72, Math.min(1.02, actualEyeY - clothDropM));
 
   const px = targetCueWorldX - cueRelM.x;
   const pz = targetCueWorldZ - cueRelM.z;
@@ -3579,8 +3585,8 @@ function applyVrWalkLinePosition() {
 
   if (!vrMenuState.menuPinned) {
     vrMenuState.menuWorldPos = new THREE.Vector3(
-      safeCamX - 0.45,
-      Math.max(1.05, actualEyeY - 0.18),
+      safeCamX - 0.55,
+      Math.max(1.15, actualEyeY - 0.16),
       safeCamZ - 1.25
     );
   }
