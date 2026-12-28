@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>3D Snooker Potting Angle Tool — Quest 3 WebXR v84 (VR 15/30/45/90 + Blind Guess + Aim Fix + XR Locomotion + Ball Grab + Moveable Angle Window)</title>
+<title>3D Snooker Potting Angle Tool — Quest 3 WebXR v85 (VR 15/30/45/90 + Blind Guess + Aim Fix + XR Locomotion + Ball Grab + Moveable Angle Window)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
   html, body {
@@ -397,7 +397,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 <button id="hud-mobile-toggle" type="button" aria-label="Toggle Controls Menu">☰ Menu</button>
 <div id="hud-controls" class="hud-panel">
-  <div id="hud-drag-bar" title="Drag to move HUD"><span>:: Move HUD</span><span>v84</span></div>
+  <div id="hud-drag-bar" title="Drag to move HUD"><span>:: Move HUD</span><span>v85</span></div>
   <div class="cut-box">
     <button id="btn-cut-deg" class="eye-toggle-btn" type="button" title="Toggle Angle Readout" aria-label="Toggle Angle Readout" aria-pressed="true">
       <svg id="eye-icon-on" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -636,7 +636,7 @@ if (navigator.xr && navigator.xr.isSessionSupported) {
   navigator.xr.isSessionSupported('immersive-vr').then(supported => {
     if (supported) {
       mountSafeVrButton();
-      updateXrBanner('WebXR VR ready — v84 VR walk-line, headset locomotion, ball grab & moveable angle readout ready.');
+      updateXrBanner('WebXR VR ready — v85 VR walk-line, headset locomotion, ball grab & moveable angle readout ready.');
     } else {
       updateXrBanner('2D/3D mode active (immersive-vr not reported on this context).');
     }
@@ -3445,7 +3445,7 @@ function drawVrMenuCanvas() {
 
   const statusTxt = blindState.active
     ? `Blind ${blindState.hits}/${blindState.attempts}`
-    : (sightFeedbackEl && sightFeedbackEl.textContent ? sightFeedbackEl.textContent.slice(0, 28) : 'v84 Ready');
+    : (sightFeedbackEl && sightFeedbackEl.textContent ? sightFeedbackEl.textContent.slice(0, 28) : 'v85 Ready');
   vrMenuCtx.fillStyle = '#86efac';
   vrMenuCtx.font = 'bold 19px sans-serif';
   vrMenuCtx.fillText(statusTxt, 26, 128);
@@ -3508,62 +3508,85 @@ function applyVrWalkLinePosition() {
   xrWorldGroup.position.set(0, TABLE_FLOOR_Y, -1.35);
   xrWorldGroup.updateMatrixWorld(true);
 
-  const session = renderer.xr.getSession();
   const xrCam = renderer.xr.getCamera(camera);
   const cPos = new THREE.Vector3();
   xrCam.getWorldPosition(cPos);
   const eyeY = cPos.y > 0.5 ? cPos.y : 1.75;
 
   if (state.walkToPottingLine) {
-    const sl = computePottingLineSightline();
-    const standWorld = new THREE.Vector3(sl.px, 0, sl.pz);
-    xrWorldGroup.localToWorld(standWorld);
+    const geo = computePottingGeometry();
+    // Vector from ghost ball -> cue ball (behind the cue ball along the cue-to-object potting line)
+    let shotDirX = state.cue.x - geo.ghostX;
+    let shotDirZ = state.cue.z - geo.ghostZ;
+    let shotLen = Math.hypot(shotDirX, shotDirZ);
+    if (shotLen < 1e-4) {
+      shotDirX = -geo.uBPx;
+      shotDirZ = -geo.uBPz;
+      shotLen = Math.hypot(shotDirX, shotDirZ) || 1;
+    }
+    shotDirX /= shotLen;
+    shotDirZ /= shotLen;
 
-    const pocketWorld = new THREE.Vector3(sl.lx, BALL_Y, sl.lz);
+    // Stand ~1.35 m (~53 in) behind the cue ball along the potting sightline
+    const standDistIn = 53.0;
+    const standLocal = new THREE.Vector3(
+      state.cue.x + shotDirX * standDistIn,
+      0,
+      state.cue.z + shotDirZ * standDistIn
+    );
+    const pocketLocal = new THREE.Vector3(
+      geo.pocketTarget.x,
+      BALL_Y,
+      geo.pocketTarget.z
+    );
+
+    const standWorld = standLocal.clone();
+    xrWorldGroup.localToWorld(standWorld);
+    const pocketWorld = pocketLocal.clone();
     xrWorldGroup.localToWorld(pocketWorld);
 
-    const fwd = new THREE.Vector3(pocketWorld.x - standWorld.x, 0, pocketWorld.z - standWorld.z);
-    if (fwd.lengthSq() > 1e-5) fwd.normalize();
-    else fwd.set(0, 0, -1);
+    // Direction from standing spot -> pocket (passes straight through cue ball, ghost/object ball, to pocket)
+    const targetFwd = new THREE.Vector3(pocketWorld.x - standWorld.x, 0, pocketWorld.z - standWorld.z);
+    if (targetFwd.lengthSq() > 1e-5) targetFwd.normalize();
+    else targetFwd.set(0, 0, -1);
 
-    // Compute yaw from headset's current facing direction to the potting line
+    // Current headset yaw
     const camFwd = new THREE.Vector3();
     xrCam.getWorldDirection(camFwd);
     camFwd.y = 0;
     if (camFwd.lengthSq() > 1e-5) camFwd.normalize();
     else camFwd.set(0, 0, -1);
 
-    const targetYaw = Math.atan2(fwd.x, -fwd.z);
-    const camYaw = Math.atan2(camFwd.x, -camFwd.z);
-    const yawDelta = targetYaw - camYaw;
+    const desiredYaw = Math.atan2(-targetFwd.x, -targetFwd.z);
+    const currentCamYaw = Math.atan2(-camFwd.x, -camFwd.z);
+    const yawDelta = desiredYaw - currentCamYaw;
 
-    // Position the table in XR space so the player stands behind the potting line
-    // looking directly along the potting line toward the pocket.
-    const standOffset = new THREE.Vector3(
+    // Rotate xrWorldGroup around standWorld so the potting line aligns directly with the player's gaze,
+    // then translate xrWorldGroup so standWorld sits directly in front of the player at eye-level height.
+    const relStand = new THREE.Vector3(
       standWorld.x - cPos.x,
       0,
       standWorld.z - cPos.z
     );
-    const cosY = Math.cos(-yawDelta), sinY = Math.sin(-yawDelta);
-    const rx = standOffset.x * cosY - standOffset.z * sinY;
-    const rz = standOffset.x * sinY + standOffset.z * cosY;
+    const cosY = Math.cos(yawDelta), sinY = Math.sin(yawDelta);
+    const rotStandX = relStand.x * cosY + relStand.z * sinY;
+    const rotStandZ = -relStand.x * sinY + relStand.z * cosY;
 
     xrWorldGroup.rotation.y = yawDelta;
     xrWorldGroup.position.set(
-      cPos.x - rx,
-      eyeY - (sl.py * INCH_TO_METER),
-      cPos.z - rz
+      cPos.x - rotStandX,
+      eyeY - (34.9 * INCH_TO_METER),
+      cPos.z - rotStandZ
     );
     xrWorldGroup.updateMatrixWorld(true);
 
-    // Keep menu pinned to a fixed comfortable spot in front-left of the potting sightline
-    // (do NOT move the menu around on every Walk Line toggle)
+    // Keep menu in a fixed spot if user pinned it; otherwise place comfortably to the left of the shot line
     if (!vrMenuState.menuPinned) {
-      const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
+      const right = new THREE.Vector3(-targetFwd.z, 0, targetFwd.x);
       vrMenuState.menuWorldPos = cPos.clone()
-        .addScaledVector(fwd, 1.25)
-        .addScaledVector(right, -0.42);
-      vrMenuState.menuWorldPos.y = Math.max(1.05, eyeY - 0.14);
+        .addScaledVector(targetFwd, 1.35)
+        .addScaledVector(right, -0.48);
+      vrMenuState.menuWorldPos.y = Math.max(1.05, eyeY - 0.16);
     }
   } else {
     xrWorldGroup.rotation.set(0, 0, 0);
