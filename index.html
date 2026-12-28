@@ -522,7 +522,7 @@ window.addEventListener('unhandledrejection', (e) => {
 <button id="hud-mobile-toggle" type="button" aria-label="Toggle Controls Menu">☰ Menu</button>
 <div id="hud-controls" class="hud-panel">
   <div id="hud-drag-bar" title="Drag to move menu">
-    <span>⋮⋮ Controls</span>
+    <span>⋮⋮ Controls · v64_drill_16_10_vr</span>
     <span style="display:inline-flex;gap:3px;">
       <button id="hud-collapse-btn" class="hud-mini-btn" type="button" title="Collapse/Expand">_</button>
     </span>
@@ -731,7 +731,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.80;
 renderer.xr.enabled = true;
-renderer.xr.setReferenceSpaceType('local');
+renderer.xr.setReferenceSpaceType('viewer');
 
 
 const scene = new THREE.Scene();
@@ -3467,6 +3467,9 @@ const VR_TABLE_Z = -1.65;
 const vrWorldRoot = new THREE.Group();
 vrWorldRoot.visible = false;
 scene.add(vrWorldRoot);
+const vrStage = new THREE.Group();
+vrStage.visible = false;
+scene.add(vrStage);
 
 // 3D world-space guide lines for VR (since 2D canvas overlay isn't visible inside HMD)
 const vrLineMatAim = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 });
@@ -3522,7 +3525,7 @@ function updateVrGuides(geo) {
     return;
   }
   vrWorldRoot.visible = true;
-  const toM = (wx, wy, wz) => [wx * INCH_TO_M * VR_SCALE, VR_CLOTH_Y + wy * INCH_TO_M * VR_SCALE, VR_TABLE_Z + wz * INCH_TO_M * VR_SCALE];
+  const toM = (wx, wy, wz) => [wx * INCH_TO_M * VR_SCALE, wy * INCH_TO_M * VR_SCALE, wz * INCH_TO_M * VR_SCALE];
   const [cx, cy, cz] = toM(state.cue.x, BALL_Y, state.cue.z);
   const [tx, ty, tz] = toM(state.target.x, BALL_Y, state.target.z);
   const [gx, gy, gz] = toM(geo.ghostX, BALL_Y, geo.ghostZ);
@@ -3545,7 +3548,7 @@ function updateVrGuides(geo) {
 
   const showGhostNow = state.showGhostSight === 'on' || (state.showGhostSight === 'auto30' && geo.cutDeg > 30);
   vrGhostRing.visible = !!showGhostNow;
-  if (showGhostNow) vrGhostRing.position.set(gx, VR_CLOTH_Y + 0.002, gz);
+  if (showGhostNow) vrGhostRing.position.set(gx, 0.002, gz);
 
   const bx = -geo.uBPx, bz = -geo.uBPz;
   const pxDir = -geo.uBPz, pzDir = geo.uBPx;
@@ -3592,9 +3595,9 @@ function updateVrGuides(geo) {
   vrHudCtx.fillText(`${state.targetType.name} · ${degTxt}`, 256, 82);
   vrHudCtx.fillStyle = '#cbd5e1';
   vrHudCtx.font = '600 32px sans-serif';
-  vrHudCtx.fillText(`${state.pocket.label}  |  Trigger: Drag Ball  |  Squeeze: Drill`, 256, 140);
+  vrHudCtx.fillText(`${state.pocket.label}  |  v64_drill_16_10_vr  |  Trigger: Drag`, 256, 140);
   vrHudTex.needsUpdate = true;
-  vrHudSprite.position.set(tx, VR_CLOTH_Y + 0.22, tz);
+  vrHudSprite.position.set(tx, 0.22, tz);
 }
 
 // Floating 3D VR Menu Panel (so laser rays terminate on the menu & never pass through)
@@ -3640,7 +3643,7 @@ function redrawVrMenu(geo) {
   vrMenuCtx.fillStyle = '#fde68a';
   vrMenuCtx.font = '800 34px sans-serif';
   vrMenuCtx.textAlign = 'left';
-  vrMenuCtx.fillText(`VR Menu · ${state.targetType.name} ${state.showCutDeg ? Math.round(geo.cutDeg) + '°' : '?°'}`, 28, 62);
+  vrMenuCtx.fillText(`VR · v64_drill_16_10_vr · ${state.targetType.name} ${state.showCutDeg ? Math.round(geo.cutDeg) + '°' : '?°'}`, 28, 62);
   vrMenuCtx.fillStyle = '#9dc2ab';
   vrMenuCtx.font = '600 22px sans-serif';
   vrMenuCtx.fillText(`Pocket: ${state.pocket.label}  ·  Trigger: Select / Drag`, 28, 96);
@@ -3802,16 +3805,27 @@ async function toggleWebXR() {
   const savedBg = scene.background;
   const savedNear = camera.near;
   const session = await navigator.xr.requestSession('immersive-vr', {
-    optionalFeatures: ['local-floor', 'local', 'bounded-floor']
+    optionalFeatures: ['local', 'viewer', 'local-floor']
   });
   currentXrSession = session;
   btnEnterVr.textContent = 'Exit VR';
   btnEnterVr.classList.add('vr-active');
-  setVrBanner('VR active: Point & Trigger to drag balls · Squeeze for Random Drill');
+  setVrBanner('VR active (v64_drill_16_10_vr): Point & Trigger to drag balls · Squeeze for Random Drill');
 
-  // Scale tableGroup to tabletop VR scale so the full table is visible in front of the user
+  // Stage tableGroup, balls, guides, and menu in vrStage 1.8m ahead & slightly below eye level
+  vrStage.visible = true;
+  vrStage.position.set(0, -0.35, -1.85);
+  vrStage.scale.setScalar(1);
+  scene.add(vrStage);
+  vrStage.add(tableGroup);
+  vrStage.add(cueMesh);
+  vrStage.add(targetMesh);
+  vrStage.add(vrWorldRoot);
+  vrStage.add(vrMenuMesh);
+  vrStage.add(vrReticleMesh);
+
   tableGroup.scale.setScalar(INCH_TO_M * VR_SCALE);
-  tableGroup.position.set(0, VR_CLOTH_Y, VR_TABLE_Z);
+  tableGroup.position.set(0, 0, 0);
   cueShadowMesh.visible = false;
   targetShadowMesh.visible = false;
   canopyShadeGroup.visible = false;
@@ -3819,8 +3833,8 @@ async function toggleWebXR() {
   scene.background = new THREE.Color(0x161918);
   camera.near = 0.02;
   camera.updateProjectionMatrix();
-  vrMenuMesh.position.set(0.52, VR_CLOTH_Y + 0.30, -1.15);
-  vrMenuMesh.lookAt(0, VR_CLOTH_Y + 0.38, -0.15);
+  vrMenuMesh.position.set(0.55, 0.25, 0.35);
+  vrMenuMesh.lookAt(0, 0.35, 1.85);
   vrMenuMesh.visible = true;
   redrawVrMenu(computePottingGeometry());
 
@@ -3835,6 +3849,13 @@ async function toggleWebXR() {
     scene.background = savedBg;
     camera.near = savedNear;
     camera.updateProjectionMatrix();
+    scene.add(tableGroup);
+    scene.add(cueMesh);
+    scene.add(targetMesh);
+    scene.add(vrWorldRoot);
+    scene.add(vrMenuMesh);
+    scene.add(vrReticleMesh);
+    vrStage.visible = false;
     vrWorldRoot.visible = false;
     vrMenuMesh.visible = false;
     vrReticleMesh.visible = false;
@@ -3926,8 +3947,8 @@ function tick(now) {
     const ballScale = INCH_TO_M * VR_SCALE;
     cueMesh.scale.setScalar(ballScale);
     targetMesh.scale.setScalar(ballScale);
-    cueMesh.position.set(state.cue.x * ballScale, VR_CLOTH_Y + BALL_Y * ballScale, VR_TABLE_Z + state.cue.z * ballScale);
-    targetMesh.position.set(state.target.x * ballScale, VR_CLOTH_Y + BALL_Y * ballScale, VR_TABLE_Z + state.target.z * ballScale);
+    cueMesh.position.set(state.cue.x * ballScale, BALL_Y * ballScale, state.cue.z * ballScale);
+    targetMesh.position.set(state.target.x * ballScale, BALL_Y * ballScale, state.target.z * ballScale);
     updateVrGuides(geo);
     redrawVrMenu(geo);
     octx.clearRect(0, 0, overlay.width, overlay.height);
