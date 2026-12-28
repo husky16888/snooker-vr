@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>3D Snooker Potting Angle Tool — Quest 3 WebXR v76 (VR 15/30/45/90 + Blind Guess + Aim Fix + XR Locomotion + Ball Grab + Moveable Angle Window)</title>
+<title>3D Snooker Potting Angle Tool — Quest 3 WebXR v77 (VR 15/30/45/90 + Blind Guess + Aim Fix + XR Locomotion + Ball Grab + Moveable Angle Window)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
   html, body {
@@ -397,7 +397,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 <button id="hud-mobile-toggle" type="button" aria-label="Toggle Controls Menu">☰ Menu</button>
 <div id="hud-controls" class="hud-panel">
-  <div id="hud-drag-bar" title="Drag to move HUD"><span>:: Move HUD</span><span>v76</span></div>
+  <div id="hud-drag-bar" title="Drag to move HUD"><span>:: Move HUD</span><span>v77</span></div>
   <div class="cut-box">
     <button id="btn-cut-deg" class="eye-toggle-btn" type="button" title="Toggle Angle Readout" aria-label="Toggle Angle Readout" aria-pressed="true">
       <svg id="eye-icon-on" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -636,7 +636,7 @@ if (navigator.xr && navigator.xr.isSessionSupported) {
   navigator.xr.isSessionSupported('immersive-vr').then(supported => {
     if (supported) {
       mountSafeVrButton();
-      updateXrBanner('WebXR VR ready — v76 VR walk-line, headset locomotion, ball grab & moveable angle readout ready.');
+      updateXrBanner('WebXR VR ready — v77 VR walk-line, headset locomotion, ball grab & moveable angle readout ready.');
     } else {
       updateXrBanner('2D/3D mode active (immersive-vr not reported on this context).');
     }
@@ -3112,6 +3112,8 @@ function updateVrGuides(geo) {
   }
 
   // 15° / 30° / 45° / 90° reference lines from ghost ball center in VR
+  // Match desktop drawOverlay() exact side & angle convention:
+  // bx, bz = backward potting line; px, pz = (-uBPz, uBPx); perpDot < 0 => s = -1, else +1
   const bx = -geo.uBPx, bz = -geo.uBPz;
   const px = -geo.uBPz, pz = geo.uBPx;
   const perpDot = (state.cue.x - geo.ghostX) * px + (state.cue.z - geo.ghostZ) * pz;
@@ -3119,35 +3121,26 @@ function updateVrGuides(geo) {
   const eff = BALL_R * 2 * 6.5;
   const gPos = new THREE.Vector3(geo.ghostX, BALL_Y, geo.ghostZ);
 
+  const refPointAtDeg = (deg) => {
+    const rad = (deg * Math.PI) / 180;
+    const cR = Math.cos(rad), sR = Math.sin(rad);
+    const dx = bx * cR + s * px * sR;
+    const dz = bz * cR + s * pz * sR;
+    return new THREE.Vector3(geo.ghostX + dx * eff, BALL_Y, geo.ghostZ + dz * eff);
+  };
+
   vrRef90Line.visible = state.showRef90 && !blindState.active;
   vrRef45Line.visible = state.showRef90 && !blindState.active;
   if (vrRef90Line.visible) {
-    const r45 = Math.SQRT1_2;
-    vrRef90Line.userData.setPoints(
-      gPos,
-      new THREE.Vector3(geo.ghostX + s * px * eff, BALL_Y, geo.ghostZ + s * pz * eff)
-    );
-    vrRef45Line.userData.setPoints(
-      gPos,
-      new THREE.Vector3(geo.ghostX + (bx * r45 + s * px * r45) * eff, BALL_Y, geo.ghostZ + (bz * r45 + s * pz * r45) * eff)
-    );
+    vrRef90Line.userData.setPoints(gPos, refPointAtDeg(90));
+    vrRef45Line.userData.setPoints(gPos, refPointAtDeg(45));
   }
 
   vrRef15Line.visible = state.showRef1530 && !blindState.active;
   vrRef30Line.visible = state.showRef1530 && !blindState.active;
   if (vrRef15Line.visible) {
-    const setRefLine = (line, deg) => {
-      const rad = (deg * Math.PI) / 180;
-      const cR = Math.cos(rad), sR = Math.sin(rad);
-      const dx = bx * cR + s * px * sR;
-      const dz = bz * cR + s * pz * sR;
-      line.userData.setPoints(
-        gPos,
-        new THREE.Vector3(geo.ghostX + dx * eff, BALL_Y, geo.ghostZ + dz * eff)
-      );
-    };
-    setRefLine(vrRef15Line, 15);
-    setRefLine(vrRef30Line, 30);
+    vrRef15Line.userData.setPoints(gPos, refPointAtDeg(15));
+    vrRef30Line.userData.setPoints(gPos, refPointAtDeg(30));
   }
   const showVrGhost = !blindState.active && (
     state.showGhostSight === 'on' ||
@@ -3190,7 +3183,7 @@ vrRigGroup.name = 'vrRigGroup';
 scene.add(vrRigGroup);
 
 var vrMenuState = {
-  minimized: false,
+  minimized: true,
   dragTarget: null, // 'cue' | 'target' | null
   draggingMenuController: null,
   menuDragOffset: new THREE.Vector3(),
@@ -3292,7 +3285,7 @@ const vrMiniTex = new THREE.CanvasTexture(vrMiniCanvas);
 vrMiniTex.colorSpace = THREE.SRGBColorSpace;
 
 const vrMiniPlane = new THREE.Mesh(
-  new THREE.PlaneGeometry(0.44, 0.11),
+  new THREE.PlaneGeometry(0.34, 0.085),
   new THREE.MeshBasicMaterial({ map: vrMiniTex, transparent: true, side: THREE.DoubleSide, depthTest: false })
 );
 vrMiniPlane.renderOrder = 30;
@@ -3504,7 +3497,7 @@ function drawVrMenuCanvas() {
 
   const statusTxt = blindState.active
     ? `Blind ${blindState.hits}/${blindState.attempts}`
-    : (sightFeedbackEl && sightFeedbackEl.textContent ? sightFeedbackEl.textContent.slice(0, 28) : 'v76 Ready');
+    : (sightFeedbackEl && sightFeedbackEl.textContent ? sightFeedbackEl.textContent.slice(0, 28) : 'v77 Ready');
   vrMenuCtx.fillStyle = '#86efac';
   vrMenuCtx.font = 'bold 19px sans-serif';
   vrMenuCtx.fillText(statusTxt, 26, 128);
@@ -3688,10 +3681,12 @@ function updateVrControllersAndMenu(nowSec) {
     if (fwd.lengthSq() < 1e-4) fwd.set(0, 0, -1);
     fwd.normalize();
     const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
+    const dist = vrMenuState.minimized ? 1.25 : 1.18;
+    const side = vrMenuState.minimized ? -0.48 : -0.35;
     vrMenuState.menuWorldPos = camWorldPos.clone()
-      .addScaledVector(fwd, 1.18)
-      .addScaledVector(right, -0.35);
-    vrMenuState.menuWorldPos.y = Math.max(1.05, camWorldPos.y - 0.14);
+      .addScaledVector(fwd, dist)
+      .addScaledVector(right, side);
+    vrMenuState.menuWorldPos.y = Math.max(0.95, camWorldPos.y - (vrMenuState.minimized ? 0.34 : 0.14));
   }
 
   // Dragging menu with controller trigger
@@ -3796,7 +3791,10 @@ drawVrMenuCanvas();
 renderer.xr.addEventListener('sessionstart', () => {
   xrWorldGroup.scale.setScalar(INCH_TO_METER);
   xrWorldGroup.position.set(0, TABLE_FLOOR_Y, -1.35);
-  updateXrBanner('In VR (1:1 scale). Walk around the table to inspect angles.');
+  vrMenuState.minimized = true;
+  vrMenuState.menuWorldPos = null;
+  drawVrMenuCanvas();
+  updateXrBanner('In VR (1:1 scale). Menu starts minimized; tap + Menu to expand.');
 });
 renderer.xr.addEventListener('sessionend', () => {
   xrWorldGroup.scale.setScalar(1);
