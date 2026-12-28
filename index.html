@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>3D Snooker Potting Angle Tool — Quest 3 WebXR v78 (VR 15/30/45/90 + Blind Guess + Aim Fix + XR Locomotion + Ball Grab + Moveable Angle Window)</title>
+<title>3D Snooker Potting Angle Tool — Quest 3 WebXR v79 (VR 15/30/45/90 + Blind Guess + Aim Fix + XR Locomotion + Ball Grab + Moveable Angle Window)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
   html, body {
@@ -397,7 +397,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 <button id="hud-mobile-toggle" type="button" aria-label="Toggle Controls Menu">☰ Menu</button>
 <div id="hud-controls" class="hud-panel">
-  <div id="hud-drag-bar" title="Drag to move HUD"><span>:: Move HUD</span><span>v78</span></div>
+  <div id="hud-drag-bar" title="Drag to move HUD"><span>:: Move HUD</span><span>v79</span></div>
   <div class="cut-box">
     <button id="btn-cut-deg" class="eye-toggle-btn" type="button" title="Toggle Angle Readout" aria-label="Toggle Angle Readout" aria-pressed="true">
       <svg id="eye-icon-on" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -636,7 +636,7 @@ if (navigator.xr && navigator.xr.isSessionSupported) {
   navigator.xr.isSessionSupported('immersive-vr').then(supported => {
     if (supported) {
       mountSafeVrButton();
-      updateXrBanner('WebXR VR ready — v78 VR walk-line, headset locomotion, ball grab & moveable angle readout ready.');
+      updateXrBanner('WebXR VR ready — v79 VR walk-line, headset locomotion, ball grab & moveable angle readout ready.');
     } else {
       updateXrBanner('2D/3D mode active (immersive-vr not reported on this context).');
     }
@@ -3384,31 +3384,37 @@ function rebuildVrMenuLayout() {
     vrMenuState.lastBlindGuess = Math.max(0, Math.min(89, Math.round(vrMenuState.lastBlindGuess || 0)));
     if (cutDegInput) cutDegInput.value = String(vrMenuState.lastBlindGuess);
   };
-  addBtn('blind_start', blindState.active ? 'Next Blind' : 'Blind Test', -0.34, -0.295, 0.22, 0.066, () => {
+  addBtn('angle_drill', 'Drill', -0.42, -0.295, 0.11, 0.066, () => {
+    const drillAngles = [15, 30, 45, 60, 72];
+    const nextIdx = (drillAngles.indexOf(activeAnglePreset) + 1) % drillAngles.length;
+    setCueCutAngle(drillAngles[nextIdx]);
+    buildAngleButtons();
+  }, () => !blindState.active && [15, 30, 45, 60, 72].includes(activeAnglePreset));
+  addBtn('blind_start', blindState.active ? 'Next Blind' : 'Blind Test', -0.26, -0.295, 0.19, 0.066, () => {
     startBlindRound();
     if (vrMenuState.lastBlindGuess == null) vrMenuState.lastBlindGuess = 30;
     syncGuessToInput();
   }, () => blindState.active);
-  addBtn('guess_m5', '-5°', -0.17, -0.295, 0.09, 0.066, () => {
+  addBtn('guess_m5', '-5°', -0.125, -0.295, 0.075, 0.066, () => {
     vrMenuState.lastBlindGuess = (vrMenuState.lastBlindGuess || 0) - 5;
     syncGuessToInput();
   }, () => false);
-  addBtn('guess_m1', '-1°', -0.07, -0.295, 0.09, 0.066, () => {
+  addBtn('guess_m1', '-1°', -0.045, -0.295, 0.075, 0.066, () => {
     vrMenuState.lastBlindGuess = (vrMenuState.lastBlindGuess || 0) - 1;
     syncGuessToInput();
   }, () => false);
-  addBtn('guess_p1', '+1°', 0.03, -0.295, 0.09, 0.066, () => {
+  addBtn('guess_p1', '+1°', 0.035, -0.295, 0.075, 0.066, () => {
     vrMenuState.lastBlindGuess = (vrMenuState.lastBlindGuess || 0) + 1;
     syncGuessToInput();
   }, () => false);
-  addBtn('guess_p5', '+5°', 0.13, -0.295, 0.09, 0.066, () => {
+  addBtn('guess_p5', '+5°', 0.115, -0.295, 0.075, 0.066, () => {
     vrMenuState.lastBlindGuess = (vrMenuState.lastBlindGuess || 0) + 5;
     syncGuessToInput();
   }, () => false);
-  addBtn('blind_reveal', 'Reveal', 0.26, -0.295, 0.15, 0.066, () => {
+  addBtn('blind_reveal', 'Reveal', 0.235, -0.295, 0.13, 0.066, () => {
     btnBlindReveal.click();
   }, () => false);
-  addBtn('tog_deg', state.showCutDeg ? 'Deg:ON' : 'Deg:OFF', 0.405, -0.295, 0.13, 0.066, () => {
+  addBtn('tog_deg', state.showCutDeg ? 'Deg:ON' : 'Deg:OFF', 0.375, -0.295, 0.13, 0.066, () => {
     state.showCutDeg = !state.showCutDeg;
     syncEyeButtonUI();
   }, () => state.showCutDeg);
@@ -3469,7 +3475,7 @@ function drawVrMenuCanvas() {
 
   const statusTxt = blindState.active
     ? `Blind ${blindState.hits}/${blindState.attempts}`
-    : (sightFeedbackEl && sightFeedbackEl.textContent ? sightFeedbackEl.textContent.slice(0, 28) : 'v78 Ready');
+    : (sightFeedbackEl && sightFeedbackEl.textContent ? sightFeedbackEl.textContent.slice(0, 28) : 'v79 Ready');
   vrMenuCtx.fillStyle = '#86efac';
   vrMenuCtx.font = 'bold 19px sans-serif';
   vrMenuCtx.fillText(statusTxt, 26, 128);
@@ -3662,14 +3668,21 @@ function updateVrControllersAndMenu(nowSec) {
     vrMenuState.menuWorldPos.y = Math.max(0.95, camWorldPos.y - (vrMenuState.minimized ? 0.34 : 0.14));
   }
 
-  // Dragging menu with controller trigger
+  // Smoothly drag menu with controller trigger (reduces ray jitter / blinking)
   if (vrMenuState.draggingMenuController) {
     const { origin, dir } = getControllerRay(vrMenuState.draggingMenuController);
-    vrMenuState.menuWorldPos.copy(origin).addScaledVector(dir, vrMenuState.menuDragDist);
+    const desiredPos = origin.clone().addScaledVector(dir, vrMenuState.menuDragDist);
+    if (vrMenuState.menuWorldPos.distanceTo(desiredPos) > 0.008) {
+      vrMenuState.menuWorldPos.lerp(desiredPos, 0.35);
+    }
   }
 
   vrMenuGroup.position.copy(vrMenuState.menuWorldPos);
-  vrMenuGroup.lookAt(camWorldPos);
+  // Keep panel facing camera with damped yaw/pitch to prevent micro-flicker while moving
+  const lookQuat = new THREE.Quaternion();
+  const lookMat = new THREE.Matrix4().lookAt(vrMenuGroup.position, camWorldPos, new THREE.Vector3(0, 1, 0));
+  lookQuat.setFromRotationMatrix(lookMat);
+  vrMenuGroup.quaternion.slerp(lookQuat, 0.35);
 
   let hoveredId = null;
 
@@ -3758,6 +3771,12 @@ function updateVrControllersAndMenu(nowSec) {
     vrMenuState.hoveredBtn = hoveredId;
     drawVrMenuCanvas();
   }
+  const curGeo = computePottingGeometry();
+  const sig = `${Math.round(curGeo.cutDeg)}|${blindState.active ? 1 : 0}|${vrMenuState.lastBlindGuess}|${state.showCutDeg ? 1 : 0}|${state.pocket?.id}|${state.targetType?.id}`;
+  if (sig !== vrMenuState.lastMenuSig) {
+    vrMenuState.lastMenuSig = sig;
+    drawVrMenuCanvas();
+  }
 }
 drawVrMenuCanvas();
 
@@ -3808,7 +3827,7 @@ function tick(now) {
     drawOverlay(geo);
   }
   updateHUD(geo);
-  if (renderer.xr.isPresenting && (now % 250 < 20)) drawVrMenuCanvas();
+// Redraws handled event-driven / on state change in updateVrControllersAndMenu to prevent blinking
 }
 
 renderer.setAnimationLoop(tick);
