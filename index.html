@@ -3210,6 +3210,10 @@ scene.add(vrMenuGroup);
 
 const MENU_W = 0.74;
 const MENU_H = 0.555;
+const MENU_LAYOUT_W = 0.96;
+const MENU_LAYOUT_H = 0.74;
+const MENU_SX = MENU_W / MENU_LAYOUT_W;
+const MENU_SY = MENU_H / MENU_LAYOUT_H;
 
 const vrMenuCanvas = document.createElement('canvas');
 vrMenuCanvas.width = 1280;
@@ -3247,21 +3251,28 @@ function rebuildVrMenuLayout() {
     vrMenuState.buttons.push({
       id: 'move_mini',
       label: 'Move',
-      cx: -0.145, cy: 0, w: 0.12, h: 0.082,
+      cx: -0.145 * (0.28 / 0.44), cy: 0, w: 0.12 * (0.28 / 0.44), h: 0.082 * (0.07 / 0.11),
       isDragHandle: true,
       action: null
     });
     vrMenuState.buttons.push({
       id: 'expand',
       label: '+ Menu',
-      cx: 0.065, cy: 0, w: 0.25, h: 0.082,
+      cx: 0.065 * (0.28 / 0.44), cy: 0, w: 0.25 * (0.28 / 0.44), h: 0.082 * (0.07 / 0.11),
       action: () => { vrMenuState.minimized = false; drawVrMenuCanvas(); }
     });
     return;
   }
 
   const addBtn = (id, label, cx, cy, w, h, action, isActiveFn, isDragHandle = false) => {
-    vrMenuState.buttons.push({ id, label, cx, cy, w, h, action, isActiveFn, isDragHandle });
+    vrMenuState.buttons.push({
+      id, label,
+      cx: cx * MENU_SX,
+      cy: cy * MENU_SY,
+      w: w * MENU_SX,
+      h: h * MENU_SY,
+      action, isActiveFn, isDragHandle
+    });
   };
 
   // Top bar: Drag handle + Minimize (positioned ABOVE the angle readout so it never blocks it)
@@ -3422,8 +3433,8 @@ function drawVrMenuCanvas() {
     vrMiniCtx.strokeRect(4, 4, 432, 102);
 
     for (const b of vrMenuState.buttons) {
-      const px = ((b.cx + 0.22) / 0.44) * 440;
-      const pw = (b.w / 0.44) * 440;
+      const px = ((b.cx + 0.14) / 0.28) * 440;
+      const pw = (b.w / 0.28) * 440;
       const hovered = vrMenuState.hoveredBtn === b.id;
       vrMiniCtx.fillStyle = b.isDragHandle
         ? (hovered ? 'rgba(253, 230, 138, 0.35)' : 'rgba(34, 68, 50, 0.92)')
@@ -3452,16 +3463,16 @@ function drawVrMenuCanvas() {
 
   // Live angle readout badge (positioned cleanly below the drag bar)
   vrMenuCtx.fillStyle = '#fde68a';
-  vrMenuCtx.font = '800 44px sans-serif';
+  vrMenuCtx.font = '800 40px sans-serif';
   vrMenuCtx.textAlign = 'left';
-  vrMenuCtx.fillText(`Cut: ${degText}`, 34, 128);
+  vrMenuCtx.fillText(`Cut: ${degText}`, 34, 118);
 
   const statusTxt = blindState.active
     ? `Blind ${blindState.hits}/${blindState.attempts}`
     : (sightFeedbackEl && sightFeedbackEl.textContent ? sightFeedbackEl.textContent.slice(0, 28) : 'v88 Ready');
   vrMenuCtx.fillStyle = '#86efac';
-  vrMenuCtx.font = 'bold 26px sans-serif';
-  vrMenuCtx.fillText(statusTxt, 34, 162);
+  vrMenuCtx.font = 'bold 22px sans-serif';
+  vrMenuCtx.fillText(statusTxt, 34, 152);
 
   for (const b of vrMenuState.buttons) {
     const px = ((b.cx + MENU_W * 0.5) / MENU_W) * w;
@@ -3480,7 +3491,7 @@ function drawVrMenuCanvas() {
     vrMenuCtx.strokeRect(px - pw * 0.5, py - ph * 0.5, pw, ph);
 
     vrMenuCtx.fillStyle = b.isDragHandle ? '#fde68a' : '#eef6f0';
-    vrMenuCtx.font = '800 30px sans-serif';
+    vrMenuCtx.font = '800 24px sans-serif';
     vrMenuCtx.textAlign = 'center';
     vrMenuCtx.textBaseline = 'middle';
     vrMenuCtx.fillText(b.label, px, py + 1);
