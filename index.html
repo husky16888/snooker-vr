@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>3D Snooker Potting Angle Tool — Quest 3 WebXR v90 (VR 15/30/45/90 + Blind Guess + Aim Fix + XR Locomotion + Ball Grab + Moveable Angle Window)</title>
+<title>3D Snooker Potting Angle Tool — Quest 3 WebXR v91 (VR 15/30/45/90 + Blind Guess + Aim Fix + XR Locomotion + Ball Grab + Moveable Angle Window)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
   html, body {
@@ -397,7 +397,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 <button id="hud-mobile-toggle" type="button" aria-label="Toggle Controls Menu">☰ Menu</button>
 <div id="hud-controls" class="hud-panel">
-  <div id="hud-drag-bar" title="Drag to move HUD"><span>:: Move HUD</span><span>v90</span></div>
+  <div id="hud-drag-bar" title="Drag to move HUD"><span>:: Move HUD</span><span>v91</span></div>
   <div class="cut-box">
     <button id="btn-cut-deg" class="eye-toggle-btn" type="button" title="Toggle Angle Readout" aria-label="Toggle Angle Readout" aria-pressed="true">
       <svg id="eye-icon-on" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -586,7 +586,7 @@ xrStatusBanner.id = 'xr-status-banner';
 xrStatusBanner.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:25;background:rgba(8,16,12,0.92);color:#fde68a;border:1px solid rgba(253,230,138,0.45);border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;pointer-events:none;max-width:380px;box-shadow:0 6px 20px rgba(0,0,0,0.55);';
 document.body.appendChild(xrStatusBanner);
 
-const APP_VERSION = 'v90';
+const APP_VERSION = 'v91';
 function updateXrBanner(msg) {
   if (xrStatusBanner) xrStatusBanner.textContent = `[${APP_VERSION}] ${msg}`;
 }
@@ -3154,33 +3154,80 @@ const vrRaycaster = new THREE.Raycaster();
 const vrTempMatrix = new THREE.Matrix4();
 const vrClothPlane = new THREE.Plane();
 
-// Solid 3D hit-point marker on the VR menu (ring + solid core so hit vs pass-through is unmistakable)
+// Solid 3D hit-point marker strictly IN FRONT of the VR menu plane
 const vrMenuReticle = new THREE.Group();
 const vrReticleCore = new THREE.Mesh(
-  new THREE.SphereGeometry(0.014, 16, 12),
-  new THREE.MeshBasicMaterial({ color: 0x34d399, depthTest: false })
+  new THREE.SphereGeometry(0.013, 16, 12),
+  new THREE.MeshBasicMaterial({ color: 0x34d399, depthTest: false, depthWrite: false })
 );
 const vrReticleRing = new THREE.Mesh(
-  new THREE.RingGeometry(0.022, 0.032, 28),
-  new THREE.MeshBasicMaterial({ color: 0xfde68a, side: THREE.DoubleSide, depthTest: false })
+  new THREE.RingGeometry(0.021, 0.032, 28),
+  new THREE.MeshBasicMaterial({ color: 0xfde68a, side: THREE.DoubleSide, depthTest: false, depthWrite: false })
 );
+vrReticleCore.renderOrder = 60;
+vrReticleRing.renderOrder = 61;
 vrMenuReticle.add(vrReticleCore, vrReticleRing);
-vrMenuReticle.renderOrder = 40;
+vrMenuReticle.renderOrder = 60;
 vrMenuReticle.visible = false;
 scene.add(vrMenuReticle);
+
+// Little 3D grab-hand indicator shown when pointing at (or dragging) the cue/target ball in VR
+function createVrGrabHandSprite() {
+  const c = document.createElement('canvas');
+  c.width = 160; c.height = 160;
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, 160, 160);
+  g.fillStyle = 'rgba(8, 18, 12, 0.88)';
+  g.beginPath(); g.arc(80, 80, 62, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = '#34d399';
+  g.lineWidth = 6;
+  g.stroke();
+
+  g.fillStyle = '#fde68a';
+  g.strokeStyle = '#08120c';
+  g.lineWidth = 4;
+  // Palm
+  g.beginPath();
+  g.roundRect(54, 76, 52, 42, 12);
+  g.fill(); g.stroke();
+  // Fingers
+  const fx = [56, 69, 82, 95];
+  const fh = [28, 34, 32, 24];
+  for (let i = 0; i < 4; i++) {
+    g.beginPath();
+    g.roundRect(fx[i], 78 - fh[i] * 0.65, 11, fh[i], 5);
+    g.fill(); g.stroke();
+  }
+  // Thumb
+  g.beginPath();
+  g.roundRect(40, 86, 18, 14, 6);
+  g.fill(); g.stroke();
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false });
+  const sp = new THREE.Sprite(mat);
+  sp.scale.set(0.11, 0.11, 1);
+  sp.renderOrder = 65;
+  sp.visible = false;
+  return sp;
+}
+const vrGrabHandSprite = createVrGrabHandSprite();
+scene.add(vrGrabHandSprite);
 
 function createControllerRay() {
   const geo = new THREE.BufferGeometry().setFromPoints([
     new THREE.Vector3(0, 0, 0),
     new THREE.Vector3(0, 0, -2.6)
   ]);
-  const mat = new THREE.LineBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.92 });
+  const mat = new THREE.LineBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.92, depthTest: false });
   const line = new THREE.Line(geo, mat);
+  line.renderOrder = 55;
   const tip = new THREE.Mesh(
     new THREE.SphereGeometry(0.018, 10, 8),
-    new THREE.MeshBasicMaterial({ color: 0x34d399, depthTest: false })
+    new THREE.MeshBasicMaterial({ color: 0x34d399, depthTest: false, depthWrite: false })
   );
-  tip.renderOrder = 39;
+  tip.renderOrder = 62;
   tip.visible = false;
   scene.add(tip);
   line.userData.tip = tip;
@@ -3478,7 +3525,7 @@ function drawVrMenuCanvas() {
 
   const statusTxt = blindState.active
     ? `Blind ${blindState.hits}/${blindState.attempts}`
-    : (sightFeedbackEl && sightFeedbackEl.textContent ? sightFeedbackEl.textContent.slice(0, 28) : 'v90 Ready');
+    : (sightFeedbackEl && sightFeedbackEl.textContent ? sightFeedbackEl.textContent.slice(0, 28) : 'v91 Ready');
   vrMenuCtx.fillStyle = '#86efac';
   vrMenuCtx.font = 'bold 22px sans-serif';
   vrMenuCtx.fillText(statusTxt, 34, 152);
@@ -3739,10 +3786,14 @@ function updateVrControllersAndMenu(nowSec) {
     const { origin, dir } = getControllerRay(ctrl);
     const res = hitTestVrMenu(origin, dir);
     if (res && res.point) {
+      const activePlane = vrMenuState.minimized ? vrMiniPlane : vrMenuPlane;
+      const planeNormal = new THREE.Vector3(0, 0, 1).applyQuaternion(activePlane.getWorldQuaternion(new THREE.Quaternion())).normalize();
+      if (planeNormal.dot(dir) > 0) planeNormal.negate();
+      const frontPoint = res.point.clone().addScaledVector(planeNormal, 0.018);
       vrMenuReticle.visible = true;
-      vrMenuReticle.position.copy(res.point);
-      vrMenuReticle.quaternion.copy((vrMenuState.minimized ? vrMiniPlane : vrMenuPlane).quaternion);
-      const hitDist = Math.max(0.08, res.point.distanceTo(origin));
+      vrMenuReticle.position.copy(frontPoint);
+      vrMenuReticle.quaternion.copy(activePlane.quaternion);
+      const hitDist = Math.max(0.08, frontPoint.distanceTo(origin));
       if (ray) {
         const posAttr = ray.geometry && ray.geometry.attributes && ray.geometry.attributes.position;
         if (posAttr) {
@@ -3797,6 +3848,30 @@ function updateVrControllersAndMenu(nowSec) {
     }
 
     // Thumbstick locomotion runs ONCE per frame outside the controller loop (below)
+  }
+
+  // Show little grab-hand sprite when pointing at or dragging the cue/target ball
+  let grabHandPos = null;
+  if (vrMenuState.dragTarget === 'cue') {
+    grabHandPos = cueMesh.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0.08, 0));
+  } else if (vrMenuState.dragTarget === 'target') {
+    grabHandPos = targetMesh.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0.08, 0));
+  } else if (!vrMenuReticle.visible) {
+    for (const ctrl of vrControllers) {
+      const { origin, dir } = getControllerRay(ctrl);
+      vrRaycaster.set(origin, dir);
+      const hits = vrRaycaster.intersectObjects([cueMesh, targetMesh], false);
+      if (hits.length > 0) {
+        grabHandPos = hits[0].point.clone().add(new THREE.Vector3(0, 0.055, 0));
+        break;
+      }
+    }
+  }
+  if (grabHandPos) {
+    vrGrabHandSprite.visible = true;
+    vrGrabHandSprite.position.copy(grabHandPos);
+  } else {
+    vrGrabHandSprite.visible = false;
   }
 
   // Single-pass thumbstick locomotion (prevents double-applying across 2 controllers)
@@ -3883,6 +3958,7 @@ renderer.xr.addEventListener('sessionend', () => {
   xrWorldGroup.position.set(0, 0, 0);
   vrRigGroup.position.set(0, 0, 0);
   vrRigGroup.rotation.set(0, 0, 0);
+  vrGrabHandSprite.visible = false;
   updateXrBanner('Exited VR — back to 2D/3D desktop/browser view.');
 });
 
