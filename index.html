@@ -438,7 +438,7 @@ window.addEventListener('unhandledrejection', (e) => {
       <button id="btn-ref-90" class="util-btn">90° &amp; 45°: OFF</button>
       <button id="btn-ref-1530" class="util-btn">15° &amp; 30°: OFF</button>
       <button id="btn-ghost-sight" class="util-btn full-span">Ghost &amp; Contact: OFF</button>
-      <button id="btn-jaw-bias" class="util-btn full-span">Jaw Bias 0.7°: OFF</button>
+      <button id="btn-jaw-bias" class="util-btn full-span active">Jaw Bias 0.7°: ON</button>
       <button id="btn-cam" class="util-btn full-span">Cam: Free 3D</button>
     </div>
   </div>
@@ -523,7 +523,7 @@ const state = {
   showObjPocketLine: false,
   showRef90: false,
   showRef1530: false,
-  jawBiasEnabled: false,
+  jawBiasEnabled: true,
   showCutDeg: true,
   standingLocked: false,
   walkToPottingLine: false,
@@ -2436,6 +2436,11 @@ function setCueCutAngle(presetDeg, distFromGhost = null) {
   const clamped = clampCueToSquareBoxRay(geo.ghostX + vx * curDist, geo.ghostZ + vz * curDist, presetDeg);
   state.cue.x = clamped.x; state.cue.z = clamped.z;
   state.standingLocked = false;
+  state.walkToPottingLine = true;
+  if (typeof syncWalkButtonUI === 'function') syncWalkButtonUI();
+  if (renderer && renderer.xr && renderer.xr.isPresenting && typeof applyVrWalkLinePosition === 'function') {
+    applyVrWalkLinePosition();
+  }
 }
 
 function initSideButtons() {
@@ -2884,6 +2889,7 @@ function startBlindRound() {
   state.showRef90 = false;
   state.showRef1530 = false;
   state.showGhostSight = 'off';
+  state.jawBiasEnabled = true;
   syncToggleButtonsUI();
   syncGhostButtonUI();
 
@@ -3202,15 +3208,16 @@ vrMenuGroup.name = 'vrMenuGroup';
 vrMenuGroup.visible = false;
 scene.add(vrMenuGroup);
 
-const MENU_W = 0.96;
-const MENU_H = 0.72;
+const MENU_W = 0.74;
+const MENU_H = 0.555;
 
 const vrMenuCanvas = document.createElement('canvas');
-vrMenuCanvas.width = 1024;
-vrMenuCanvas.height = 768;
+vrMenuCanvas.width = 1280;
+vrMenuCanvas.height = 960;
 const vrMenuCtx = vrMenuCanvas.getContext('2d');
 const vrMenuTex = new THREE.CanvasTexture(vrMenuCanvas);
 vrMenuTex.colorSpace = THREE.SRGBColorSpace;
+vrMenuTex.anisotropy = MAX_ANISO;
 
 const vrMenuPlane = new THREE.Mesh(
   new THREE.PlaneGeometry(MENU_W, MENU_H),
@@ -3227,7 +3234,7 @@ const vrMiniTex = new THREE.CanvasTexture(vrMiniCanvas);
 vrMiniTex.colorSpace = THREE.SRGBColorSpace;
 
 const vrMiniPlane = new THREE.Mesh(
-  new THREE.PlaneGeometry(0.34, 0.085),
+  new THREE.PlaneGeometry(0.28, 0.07),
   new THREE.MeshBasicMaterial({ map: vrMiniTex, transparent: true, side: THREE.DoubleSide, depthTest: false })
 );
 vrMiniPlane.renderOrder = 30;
@@ -3437,24 +3444,24 @@ function drawVrMenuCanvas() {
 
   const w = vrMenuCanvas.width, h = vrMenuCanvas.height;
   vrMenuCtx.clearRect(0, 0, w, h);
-  vrMenuCtx.fillStyle = 'rgba(8, 16, 12, 0.95)';
-  vrMenuCtx.fillRect(6, 6, w - 12, h - 12);
-  vrMenuCtx.strokeStyle = 'rgba(132, 204, 158, 0.55)';
-  vrMenuCtx.lineWidth = 4;
-  vrMenuCtx.strokeRect(6, 6, w - 12, h - 12);
+  vrMenuCtx.fillStyle = '#08120c';
+  vrMenuCtx.fillRect(4, 4, w - 8, h - 8);
+  vrMenuCtx.strokeStyle = 'rgba(132, 204, 158, 0.72)';
+  vrMenuCtx.lineWidth = 5;
+  vrMenuCtx.strokeRect(4, 4, w - 8, h - 8);
 
   // Live angle readout badge (positioned cleanly below the drag bar)
   vrMenuCtx.fillStyle = '#fde68a';
-  vrMenuCtx.font = 'bold 34px sans-serif';
+  vrMenuCtx.font = '800 44px sans-serif';
   vrMenuCtx.textAlign = 'left';
-  vrMenuCtx.fillText(`Cut: ${degText}`, 26, 102);
+  vrMenuCtx.fillText(`Cut: ${degText}`, 34, 128);
 
   const statusTxt = blindState.active
     ? `Blind ${blindState.hits}/${blindState.attempts}`
     : (sightFeedbackEl && sightFeedbackEl.textContent ? sightFeedbackEl.textContent.slice(0, 28) : 'v88 Ready');
   vrMenuCtx.fillStyle = '#86efac';
-  vrMenuCtx.font = 'bold 19px sans-serif';
-  vrMenuCtx.fillText(statusTxt, 26, 128);
+  vrMenuCtx.font = 'bold 26px sans-serif';
+  vrMenuCtx.fillText(statusTxt, 34, 162);
 
   for (const b of vrMenuState.buttons) {
     const px = ((b.cx + MENU_W * 0.5) / MENU_W) * w;
@@ -3473,7 +3480,7 @@ function drawVrMenuCanvas() {
     vrMenuCtx.strokeRect(px - pw * 0.5, py - ph * 0.5, pw, ph);
 
     vrMenuCtx.fillStyle = b.isDragHandle ? '#fde68a' : '#eef6f0';
-    vrMenuCtx.font = 'bold 22px sans-serif';
+    vrMenuCtx.font = '800 30px sans-serif';
     vrMenuCtx.textAlign = 'center';
     vrMenuCtx.textBaseline = 'middle';
     vrMenuCtx.fillText(b.label, px, py + 1);
