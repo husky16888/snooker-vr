@@ -3525,23 +3525,23 @@ function applyVrWalkLinePosition() {
 
   const geo = computePottingGeometry();
 
-  // Backward axis in table-local inches: object ball -> cue ball
-  let backX = state.cue.x - state.target.x;
-  let backZ = state.cue.z - state.target.z;
-  let backLen = Math.hypot(backX, backZ);
-  if (!Number.isFinite(backLen) || backLen < 1e-4) {
-    backX = -geo.uBPx;
-    backZ = -geo.uBPz;
-    backLen = Math.hypot(backX, backZ) || 1;
+  // Forward shot axis in table-local inches: Cue Ball -> Ghost Ball
+  // (using the ghost ball as the aiming line so you always stand behind the cue ball)
+  let fwdX = geo.ghostX - state.cue.x;
+  let fwdZ = geo.ghostZ - state.cue.z;
+  let fwdLen = Math.hypot(fwdX, fwdZ);
+  if (!Number.isFinite(fwdLen) || fwdLen < 1e-4) {
+    fwdX = geo.uBPx;
+    fwdZ = geo.uBPz;
+    fwdLen = Math.hypot(fwdX, fwdZ) || 1;
   }
-  backX /= backLen;
-  backZ /= backLen;
+  fwdX /= fwdLen;
+  fwdZ /= fwdLen;
 
-  // Forward shot axis (cue -> object) aligned to -Z
-  const fwdX = -backX;
-  const fwdZ = -backZ;
-  const yaw = Math.atan2(fwdX, -fwdZ);
-  const rotY = -yaw;
+  // Rotate table around Y so forward axis (fwdX, 0, fwdZ) points along world -Z (away from player)
+  // After rotateY(rotY): (x', z') = (x*cos + z*sin, -x*sin + z*cos)
+  // We want x' = 0, z' = -1 => rotY = atan2(fwdX, -fwdZ)
+  const rotY = Math.atan2(fwdX, -fwdZ);
 
   xrWorldGroup.scale.setScalar(INCH_TO_METER);
   xrWorldGroup.rotation.set(0, rotY, 0);
@@ -3794,9 +3794,11 @@ renderer.xr.addEventListener('sessionstart', () => {
   blindState.active = false;
   state.walkToPottingLine = false;
   state.showCutDeg = true;
-  state.showAimLine = true;
-  state.showObjPocketLine = true;
-  state.showGhostSight = 'auto30';
+  state.showAimLine = false;
+  state.showObjPocketLine = false;
+  state.showRef90 = false;
+  state.showRef1530 = false;
+  state.showGhostSight = 'off';
   syncToggleButtonsUI();
   syncGhostButtonUI();
   syncWalkButtonUI();
