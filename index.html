@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>3D Snooker Potting Angle Tool — Quest 3 WebXR v91 (VR 15/30/45/90 + Blind Guess + Aim Fix + XR Locomotion + Ball Grab + Moveable Angle Window)</title>
+<title>3D Snooker Potting Angle Tool — Quest 3 WebXR v92 (VR 15/30/45/90 + Blind Guess + Aim Fix + XR Locomotion + Ball Grab + Moveable Angle Window)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
   html, body {
@@ -397,7 +397,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 <button id="hud-mobile-toggle" type="button" aria-label="Toggle Controls Menu">☰ Menu</button>
 <div id="hud-controls" class="hud-panel">
-  <div id="hud-drag-bar" title="Drag to move HUD"><span>:: Move HUD</span><span>v91</span></div>
+  <div id="hud-drag-bar" title="Drag to move HUD"><span>:: Move HUD</span><span>v92</span></div>
   <div class="cut-box">
     <button id="btn-cut-deg" class="eye-toggle-btn" type="button" title="Toggle Angle Readout" aria-label="Toggle Angle Readout" aria-pressed="true">
       <svg id="eye-icon-on" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -586,7 +586,7 @@ xrStatusBanner.id = 'xr-status-banner';
 xrStatusBanner.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:25;background:rgba(8,16,12,0.92);color:#fde68a;border:1px solid rgba(253,230,138,0.45);border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;pointer-events:none;max-width:380px;box-shadow:0 6px 20px rgba(0,0,0,0.55);';
 document.body.appendChild(xrStatusBanner);
 
-const APP_VERSION = 'v91';
+const APP_VERSION = 'v92';
 function updateXrBanner(msg) {
   if (xrStatusBanner) xrStatusBanner.textContent = `[${APP_VERSION}] ${msg}`;
 }
@@ -3372,6 +3372,29 @@ function rebuildVrMenuLayout() {
     }, () => state.pocket && state.pocket.id === p.id);
   });
 
+  // Cue Left / Cue Right side selector (toggles freeCueMove if clicking active side)
+  const toggleVrCueSide = (sideVal) => {
+    if (!freeCueMove && activeCueSide === sideVal) {
+      freeCueMove = true;
+      activeCueSide = 0;
+      document.querySelectorAll('#side-row .side-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#angle-grid .angle-btn').forEach(b => b.classList.remove('active'));
+    } else {
+      freeCueMove = false;
+      activeCueSide = sideVal;
+      document.querySelectorAll('#side-row .side-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.side) === activeCueSide);
+      });
+      setCueCutAngle(activeAnglePreset || 0);
+      buildAngleButtons();
+    }
+    if (renderer.xr.isPresenting && typeof applyVrWalkLinePosition === 'function') {
+      applyVrWalkLinePosition();
+    }
+  };
+  addBtn('side_left', 'Cue Left', -0.22, 0.092, 0.28, 0.044, () => toggleVrCueSide(-1), () => !freeCueMove && activeCueSide === -1);
+  addBtn('side_right', 'Cue Right', 0.14, 0.092, 0.28, 0.044, () => toggleVrCueSide(1), () => !freeCueMove && activeCueSide === 1);
+
   // Angle presets (10, including 5° and 72°)
   const angles = [0, 5, 15, 22, 30, 35, 45, 55, 68, 72];
   angles.forEach((deg, idx) => {
@@ -3525,7 +3548,7 @@ function drawVrMenuCanvas() {
 
   const statusTxt = blindState.active
     ? `Blind ${blindState.hits}/${blindState.attempts}`
-    : (sightFeedbackEl && sightFeedbackEl.textContent ? sightFeedbackEl.textContent.slice(0, 28) : 'v91 Ready');
+    : (sightFeedbackEl && sightFeedbackEl.textContent ? sightFeedbackEl.textContent.slice(0, 28) : 'v92 Ready');
   vrMenuCtx.fillStyle = '#86efac';
   vrMenuCtx.font = 'bold 22px sans-serif';
   vrMenuCtx.fillText(statusTxt, 34, 152);
@@ -3915,7 +3938,7 @@ function updateVrControllersAndMenu(nowSec) {
     drawVrMenuCanvas();
   }
   const curGeo = computePottingGeometry();
-  const sig = `${Math.round(curGeo.cutDeg)}|${blindState.active ? 1 : 0}|${vrMenuState.lastBlindGuess}|${state.showCutDeg ? 1 : 0}|${state.pocket?.id}|${state.targetType?.id}`;
+  const sig = `${Math.round(curGeo.cutDeg)}|${blindState.active ? 1 : 0}|${vrMenuState.lastBlindGuess}|${state.showCutDeg ? 1 : 0}|${state.pocket?.id}|${state.targetType?.id}|${activeCueSide}|${freeCueMove ? 1 : 0}`;
   if (sig !== vrMenuState.lastMenuSig) {
     vrMenuState.lastMenuSig = sig;
     drawVrMenuCanvas();
